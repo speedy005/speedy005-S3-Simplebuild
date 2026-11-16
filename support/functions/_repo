@@ -128,7 +128,7 @@ repopatch(){
 				PATCHSTYLE=$(_patch_style "$pdir/$p")
 				echo -e "\n$C ${PATCHSTYLE:1}-patch :  $p $force$W"; echo -e "\n$p" >> "$patchlog"
 				sleep .5
-				if grep 'GIT binary patch' "$pdir/$p" &>/dev/null; then
+				if grep -qE '^(GIT binary patch|diff --git )' "$pdir/$p"; then
 					cd "${repodir}"
 					echo -e $Y" binary patch detected, using 'git apply' <-"$W
 					export LC_ALL=C; git apply --verbose $PATCHSTYLE < "$pdir/$p" 2>&1 | tee -a "$patchlog" | sed -e "s/^Checking patch/$G checking > $WH/g;s/^Applied patch/$G patching > $WH/g;s/^Hunk/$P Hunk     > $Y/g;s/FAILED/$R FAILED/g; ;s/-- saving/$Y -- saving/g;"
