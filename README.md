@@ -1,37 +1,31 @@
+![s3_releases – Simple S3 Build System](s3_releases-banner.png)
+
 # 🚀 s3_releases
 
 **Simple S3 Build System · Native Builds · Cross-Compilation**
 
-Ein schlankes Build-System für die **Simple Console Cam**, inklusive Toolchain-Verwaltung, Updates, Patches und Cross-Compilation zusätzlicher Software.
+Ein schlankes Build-System für die **Simple Console Cam** mit Toolchains, Updates und Patches.
 
-A lightweight build system for the **Simple Console Cam**, including toolchain management, updates, patches, and cross-compilation of additional software.
+A lightweight build system for the **Simple Console Cam**, including toolchain management, updates, patches and cross-compilation of additional software.
 
----
-
-## 🌍 Languages / Sprachen
-
-- 🇩🇪 [Deutsch](#-deutsch)
-- 🇬🇧 [English](#-english)
+[🇩🇪 Deutsch](#deutsch) · [🇬🇧 English](#english)
 
 ---
 
-# 🇩🇪 Deutsch
+# Deutsch
 
 ## 📖 Über das Projekt
 
-`s3_releases` stellt die Werkzeuge und Skripte bereit, um die Entwicklungsumgebung für die Simple Console Cam einzurichten, zu aktualisieren und zu verwalten.
+`s3_releases` stellt Werkzeuge und Skripte zur Einrichtung, Aktualisierung und Verwaltung der Entwicklungsumgebung für die Simple Console Cam bereit. Neben nativen Builds unterstützt es die Cross-Compilation weiterer Software. Beispiele und Dokumentation befinden sich unter `support/software`.
 
-Neben dem nativen Build unterstützt das Projekt die Cross-Compilation weiterer Software. Unter `support/software` findest du Beispiele und Dokumentation, die zeigen, wie zusätzliche Programme in das Build-System integriert werden können.
+## ✨ Features
 
-### ✨ Features
-
-- 🛠️ Einrichtung und Verwaltung der Build-Umgebung
-- 🔄 Automatische Updates der Build-Skripte
-- 📦 Verwaltung und Aktualisierung von Toolchains
-- 🩹 Einbindung zusätzlicher Patches
-- ⚙️ Native Builds
-- 🔧 Cross-Compilation eigener Software
-- 📚 Dokumentierte Beispiele für die Integration weiterer Programme
+- Build-Umgebung einrichten und verwalten
+- Automatische Updates der Build-Skripte
+- Toolchains verwalten und aktualisieren
+- Zusätzliche Patches integrieren
+- Native Builds und Cross-Compilation eigener Software
+- Dokumentierte Beispiele zur Softwareintegration
 
 ## 🚀 Installation & Setup
 
@@ -44,7 +38,7 @@ cd speedy005-S3-Simplebuild
 
 ### 2. Build-Umgebung vorbereiten
 
-Führe die folgenden Befehle der Reihe nach aus:
+Befehle der Reihe nach ausführen:
 
 ```bash
 ./s3 checkout
@@ -55,22 +49,18 @@ Führe die folgenden Befehle der Reihe nach aus:
 ./s3 menu
 ```
 
-**Was machen die Befehle?**
-
 | Befehl | Beschreibung |
 |---|---|
-| `./s3 checkout` | Repository bzw. benötigte Komponenten vorbereiten |
+| `./s3 checkout` | Repository und Komponenten vorbereiten |
 | `./s3 native` | Native Build-Umgebung einrichten |
 | `./s3 update_me` | Build-System aktualisieren |
-| `./s3 repopatch` | Patches aus dem Repository einbinden |
+| `./s3 repopatch` | Repository-Patches verarbeiten |
 | `./s3 tcupdate --reset` | Toolchain aktualisieren bzw. zurücksetzen |
 | `./s3 menu` | Konfigurationsmenü öffnen |
 
 ### 3. Patches hinzufügen
 
-Zusätzliche Patches, beispielsweise der **OSCam-EMU-Patch**, können im Verzeichnis `support/patches` abgelegt werden.
-
-Anschließend die Patch-Verarbeitung starten:
+Zusätzliche Patches, beispielsweise OSCam-EMU, in `support/patches` ablegen. Anschließend:
 
 ```bash
 ./s3 repopatch
@@ -78,55 +68,35 @@ Anschließend die Patch-Verarbeitung starten:
 
 ### 4. Toolchain prüfen und aktualisieren
 
-Ersetze `your_toolchainname` durch den Namen deiner gewünschten Toolchain.
-
-Toolchain überprüfen:
+`your_toolchainname` durch den gewünschten Toolchain-Namen ersetzen.
 
 ```bash
 ./s3 tccheck your_toolchainname
-```
-
-Toolchain aktualisieren:
-
-```bash
 ./s3 tcupdate your_toolchainname
 ```
 
-> 💡 **Tipp:** Führe die Befehle in der angegebenen Reihenfolge aus und prüfe bei Problemen die verfügbaren Optionen des jeweiligen Skripts.
+> Tipp: Befehle in der angegebenen Reihenfolge ausführen und bei Problemen die verfügbaren Optionen prüfen.
 
 ## 🔧 Eigene Software cross-kompilieren
 
-Das Verzeichnis `support/software` ist der Einstiegspunkt, um weitere Software in das Build-System zu integrieren und für das gewünschte Zielsystem zu cross-kompilieren.
-
-```text
-support/
-└── software/
-    └── _vlmscd/
-```
-
-Das Beispiel **`_vlmscd`** dokumentiert, wie eine Software in das Build-System integriert und kompiliert werden kann.
-
-Nutze dieses Beispiel als Vorlage für eigene Projekte und passe die Build-Konfiguration an die Anforderungen der jeweiligen Software an.
+Das Beispiel `_vlmscd` unter `support/software` dokumentiert die Integration und Kompilierung zusätzlicher Software. Nutze es als Vorlage und passe die Build-Konfiguration an dein Zielsystem an.
 
 ---
 
-# 🇬🇧 English
+# English
 
-## 📖 About the Project
+## 📖 About the project
 
-`s3_releases` provides the tools and scripts needed to set up, update, and manage the development environment for the Simple Console Cam.
+`s3_releases` provides tools and scripts to set up, update and manage the Simple Console Cam development environment. In addition to native builds, it supports cross-compiling additional software. Examples and documentation are available in `support/software`.
 
-In addition to native builds, the project supports cross-compiling additional software. The `support/software` directory contains examples and documentation explaining how to integrate new programs into the build system.
+## ✨ Features
 
-### ✨ Features
-
-- 🛠️ Build environment setup and management
-- 🔄 Build script updates
-- 📦 Toolchain management and updates
-- 🩹 Integration of additional patches
-- ⚙️ Native builds
-- 🔧 Cross-compilation of custom software
-- 📚 Documented examples for integrating additional programs
+- Build environment setup and management
+- Build script updates
+- Toolchain management and updates
+- Additional patch integration
+- Native builds and cross-compilation of custom software
+- Documented software integration examples
 
 ## 🚀 Installation & Setup
 
@@ -139,7 +109,7 @@ cd speedy005-S3-Simplebuild
 
 ### 2. Prepare the build environment
 
-Run the following commands in order:
+Run these commands in order:
 
 ```bash
 ./s3 checkout
@@ -150,22 +120,18 @@ Run the following commands in order:
 ./s3 menu
 ```
 
-**Command overview**
-
 | Command | Description |
 |---|---|
-| `./s3 checkout` | Prepare the repository and required components |
-| `./s3 native` | Set up the native build environment |
-| `./s3 update_me` | Update the build system |
-| `./s3 repopatch` | Apply or process repository patches |
-| `./s3 tcupdate --reset` | Update or reset the toolchain |
-| `./s3 menu` | Open the configuration menu |
+| `./s3 checkout` | Prepare repository and required components |
+| `./s3 native` | Set up native build environment |
+| `./s3 update_me` | Update build system |
+| `./s3 repopatch` | Process repository patches |
+| `./s3 tcupdate --reset` | Update or reset toolchain |
+| `./s3 menu` | Open configuration menu |
 
 ### 3. Add patches
 
-Additional patches, such as the **OSCam-EMU patch**, can be placed in `support/patches`.
-
-Then run the patch processing command:
+Place additional patches, such as OSCam-EMU, in `support/patches`. Then run:
 
 ```bash
 ./s3 repopatch
@@ -173,56 +139,37 @@ Then run the patch processing command:
 
 ### 4. Check and update the toolchain
 
-Replace `your_toolchainname` with the name of your desired toolchain.
-
-Check the toolchain:
+Replace `your_toolchainname` with your desired toolchain name.
 
 ```bash
 ./s3 tccheck your_toolchainname
-```
-
-Update the toolchain:
-
-```bash
 ./s3 tcupdate your_toolchainname
 ```
 
-> 💡 **Tip:** Execute the commands in the specified order and check each script's available options if you encounter any issues.
+> Tip: Run commands in the specified order and check available script options if issues arise.
 
 ## 🔧 Cross-compile your own software
 
-The `support/software` directory is the starting point for integrating additional software and cross-compiling it for the target system.
-
-```text
-support/
-└── software/
-    └── _vlmscd/
-```
-
-The **`_vlmscd`** example documents the required steps and build configuration for compiling software within this build system.
-
-Use it as a template for your own projects and adapt the build configuration to the requirements of the software you want to compile.
+The `_vlmscd` example in `support/software` documents software integration and compilation. Use it as a template and adapt the build configuration to your target system.
 
 ---
 
-## 📂 Project Structure
+## 📂 Project structure
 
 ```text
 s3_releases/
 ├── s3
 └── support/
-    ├── patches/       # Additional patches
-    └── software/      # Software for cross-compilation
-        └── _vlmscd/   # Example integration
+    ├── patches/
+    └── software/
+        └── _vlmscd/
 ```
 
-*The structure above is a simplified overview; the actual repository layout may differ.*
+*Simplified overview; the actual repository layout may differ.*
 
 ## 🤝 Contributing
 
-Suggestions, improvements, bug reports, and additional software integrations are welcome.
-
-Feel free to open an issue or submit a pull request.
+Suggestions, improvements, bug reports and additional software integrations are welcome. Open an issue or submit a pull request.
 
 ## 📜 License
 
@@ -230,6 +177,6 @@ Please refer to the repository for license information.
 
 ---
 
-**Happy Building!** 🚀
+**Happy Building! 🚀**
 
 *Build smart. Compile fast. Keep it simple.*
