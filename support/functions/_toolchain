@@ -58,7 +58,10 @@ _toolchain_config_menu(){
 		BUILD_EXTRA)
 						_build_extra_menu;;
 		OSCAM_MODULE)
-						eval "${repodir}/config.sh -g" 2>/dev/null
+						DIALOG='bash ../support/s3-config-dialog.sh' S3_DIALOG_HEADER="$title_" \
+                        S3_DIALOG_RGB="${_s3_rgb_theme:-}" S3_GRAPHICS="${_s3_graphics:-}" \
+                        S3_CELL_W="${_s3_cw:-8}" S3_CELL_H="${_s3_ch:-16}" \
+                        eval "${repodir}/config.sh -g" 2>/dev/null
 						save_config;;
 		SELECT_STAPI)
 						_stapi_select;;

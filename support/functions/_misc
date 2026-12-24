@@ -11,9 +11,6 @@ _nl(){
 }
 _set_dialog_types(){
 	_s3_dialogrc="$sdir/speedynitro.dialogrc"
-	if [[ -n ${HOME:-} && -f "$HOME/.dialogrc" && -r "$HOME/.dialogrc" ]]; then
-		_s3_dialogrc="$HOME/.dialogrc"
-	fi
 	_s3_dialog_bin="$(type -pf dialog)"
 	gui=_s3_logo_menu
 	st_="--stdout"

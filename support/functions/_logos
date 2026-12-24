@@ -289,6 +289,8 @@ _s3_logo_menu(){
         esac
         ((pos+=1))
     done
+    # Scope the bundled colors to this invocation, including callers without DIALOGRC.
+    local -x DIALOGRC="$sdir/speedynitro.dialogrc"
     # Scope the RGB colors to the bundled theme on true-color terminals.
     if [[ -n ${_s3_rgb_theme:-} && ${DIALOGRC:-} == "$sdir/speedynitro.dialogrc" ]]; then
         local -x TERMINFO="$_s3_rgb_theme"

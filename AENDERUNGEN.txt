@@ -1,20 +1,21 @@
-﻿s3_speedy005 – 2026.12.3
-Kumulatives Update für ein bestehendes S3-Projekt. Die Versionsdatei ist für die Veröffentlichung auf master vorbereitet.
+﻿s3_speedy005 – 2026.12.4
+Kumulatives Update für ein bestehendes S3-Projekt. Die Dateien unter Beibehaltung der Verzeichnisstruktur auf master veröffentlichen.
 
-Optische Änderungen
-support/speedynitro.dialogrc – Kontrastreiche Titel, cyanfarbene Auswahl, helle aktive Schaltflächen, rote Tastenkürzel, einheitliche Rahmen und Formularfelder.
-support/functions/_logos – Titelabstände und lokale Farbpalette für kompatible Truecolor-Terminals. Die bestehende Terminalpalette bleibt unverändert.
-support/functions/_misc – Kopfzeile und Darstellung der Projekt- und Revisionsangaben.
-VERSION – 2026.12.3
+Änderungen in 2026.12.4
+support/functions/_logos – Die gemeinsame Darstellung verwendet die Projektfarben auch bei Dialogen ohne explizite Farbdatei.
+support/functions/_misc – Die Oberfläche nutzt innerhalb von S3 das gebündelte Design. Persönliche Dialogdateien werden nicht verändert.
+support/functions/_toolchain – Übergabe der S3-Darstellung an den vorhandenen grafischen OSCam-Konfigurationsaufruf.
+support/s3-config-dialog.sh – Verbindet die OSCam-Kategorieauswahl und die vier Checklisten mit der S3-Darstellung einschließlich PNG-Rand. Die Auswahl wird weiterhin über den ursprünglichen Ausgabekanal zurückgegeben.
+VERSION – 2026.12.4
 AENDERUNGEN.txt – Übersicht dieser Veröffentlichung.
 
 Übernommene Dateien
+support/speedynitro.dialogrc – Farben, Rahmen, Schaltflächen und Auswahlfelder.
 s3 – Programmstart und Versionsanzeige.
 speedy_s3.png – Unverändertes Logo.
 support/s3-logo.ps1 – Windows-Startbild und Vorschau.
 support/s3-log-view.py – Zeilenumbruch der Loganzeige.
-support/functions/_toolchain – Bisherige Toolchain- und Menüansichten.
 support/functions/_update – Aufruf des Updaters.
 support/s3-update.py – Versionsprüfung, Sicherung und Wiederherstellung.
 
-Alle Pfade beziehen sich auf das Projektverzeichnis. Eigene Dialog-Farbeinstellungen haben weiterhin Vorrang. Die erweiterte Palette wird bei passender Terminalkennung nur für den jeweiligen Dialog verwendet. Auf anderen Terminals bestimmen die vorhandenen ANSI-Farben die genauen Farbtöne.
+Die Darstellung gilt für den Aufruf aus S3. OSCam-Quellen und persönliche Konfigurationen bleiben unverändert. Die PNG-Darstellung hängt von der Grafikunterstützung des Terminals ab.
