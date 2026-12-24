@@ -63,12 +63,18 @@ tcdir="$sdir/toolchains"
 tdir="$sdir/translation"
 tccfgdir="$sdir/toolchains.cfg"
 
-# Only a fully installed update supplies the displayed revision.
-if [[ -d "$sdir/.s3-update/objects" ]] &&
-   s3_revision=$(git --git-dir="$sdir/.s3-update" rev-parse --verify --short=12 'refs/s3/installed^{commit}' 2>/dev/null); then
-    VERSIONCOUNTER="$s3_revision"
+# VERSION belongs to the release, never to the local Git history.
+if [[ -f "$workdir/VERSION" ]]; then
+    s3_release=$(<"$workdir/VERSION")
+    if [[ -f "$sdir/.s3-update/pending.json" ]]; then
+        s3_release=$(git --git-dir="$sdir/.s3-update" show refs/s3/installed:VERSION 2>/dev/null || printf '%s' '2026.12.1')
+    fi
+    if [[ ${s3_release%$'\r'} =~ ^([0-9]{4}\.(0[1-9]|1[0-2]))\.([1-9][0-9]*)$ ]]; then
+        SIMPLEVERSION=${BASH_REMATCH[1]}
+        VERSIONCOUNTER=${BASH_REMATCH[3]}
+    fi
+    unset s3_release
 fi
-unset s3_revision
 
 # Do not migrate files, normalize user URLs or initialize builds before an update.
 if [[ ${1:-} == update_me ]]; then

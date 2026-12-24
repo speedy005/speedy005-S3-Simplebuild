@@ -3,6 +3,7 @@ from pathlib import Path
 import fcntl
 import hashlib
 import json
+import re
 import os
 import shutil
 import signal
@@ -15,6 +16,9 @@ CACHE = ROOT / 'support/.s3-update'
 LOGS = ROOT / 'support/logs'
 REMOTE = 'https://github.com/speedy005/speedy005-S3-Simplebuild.git'
 REF = 'refs/s3/installed'
+VERSION = ROOT / 'VERSION'
+# The distributed repair is based on these two files from the original release.
+BOOTSTRAP = 'eef296a627935ace4027f1700ab02e8f34f2fd51'
 PENDING = CACHE / 'pending.json'
 PROTECTED = ('support/configs/', 'support/profiles/', 'support/patches/',
              'support/patch_backups/', 'profiles/', 'patch/', 'patches/')
@@ -30,6 +34,47 @@ def git(*args, local=False):
 
 def installed():
     return git('for-each-ref', '--format=%(objectname)', REF).decode().strip()
+
+
+def parse_version(text):
+    value = text.strip()
+    if not re.fullmatch(r'[0-9]{4}\.(?:0[1-9]|1[0-2])\.[1-9][0-9]*', value):
+        raise ValueError('Ungültige VERSION: ' + value[:40])
+    return tuple(map(int, value.split('.')))
+
+
+def next_version(current, today):
+    year, month, revision = parse_version(current)
+    if (today.year, today.month) < (year, month):
+        raise ValueError('Veröffentlichungsdatum liegt vor dem Versionsmonat.')
+    number = revision + 1 if (today.year, today.month) == (year, month) else 1
+    return f'{today.year:04d}.{today.month:02d}.{number}'
+
+
+def prepare_release():
+    # Publisher only. Never run from update_me, never commit or push.
+    from datetime import date
+    target('VERSION')
+    current = git('show', 'HEAD:VERSION', local=True)
+    if VERSION.read_bytes() != current:
+        raise ValueError('VERSION wurde bereits geändert.')
+    version = next_version(current.decode(), date.today())
+    with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+        tmp = Path(folder) / 'VERSION'
+        tmp.write_text(version + '\n')
+        atomic_copy(tmp, VERSION)
+    print('Vorbereitete Veröffentlichung:', version)
+
+
+def release(entries):
+    mode, oid = entries['VERSION']
+    if mode not in ('100644', '100755'):
+        raise ValueError('VERSION muss eine reguläre Datei sein.')
+    text = git('cat-file', 'blob', oid).decode('ascii')
+    parse_version(text)
+    if text.rstrip('\r\n') != text.strip() or len(text.splitlines()) != 1:
+        raise ValueError('VERSION muss genau eine Zeile enthalten.')
+    return text.strip()
 
 
 def target(name):
@@ -98,8 +143,20 @@ def plan(old, new, first, stage):
     changes = []
     conflicts = []
     seen = set()
+    # A shallow local HEAD may predate the updater. Use the actual release
+    # base only for the repaired files and release notes and only on this lineage.
+    shipped = {}
+    if first and BOOTSTRAP in git('rev-list', 'FETCH_HEAD').decode().splitlines():
+        shipped = tree(BOOTSTRAP)
     for name, entry in sorted(new.items()):
-        if name.startswith(PRIVATE) or old.get(name) == entry:
+        if name == 'VERSION':
+            continue
+        if name == 'support/toolchains.cfg/native':
+            print('GESCHÜTZT: native Toolchain wird lokal erzeugt.')
+            continue
+        bootstrap = first and name in ('s3', 'support/s3-update.py', 'AENDERUNGEN.txt') and name in shipped
+        before = shipped.get(name) if bootstrap else old.get(name)
+        if name.startswith(PRIVATE) or before == entry:
             continue
         if name.casefold() in seen:
             raise ValueError('Doppelter Zielpfad: ' + name)
@@ -119,7 +176,6 @@ def plan(old, new, first, stage):
         current = dest.read_bytes() if dest.exists() else None
         if current == incoming:
             continue
-        before = old.get(name)
         if current is None and before:
             print('LOKAL GELÖSCHT – geschützt:', name)
             continue
@@ -127,7 +183,10 @@ def plan(old, new, first, stage):
         prepared.parent.mkdir(parents=True, exist_ok=True)
         prepared.write_bytes(incoming)
         if current is not None:
-            base = git('cat-file', 'blob', before[1], local=first) if before else None
+            base = git('cat-file', 'blob', before[1], local=first and not bootstrap) if before else None
+            if name == 'README.md' and current != base:
+                print('GESCHÜTZT: README.md – lokale Fassung beibehalten.')
+                continue
             if current != base:
                 if base is None or any(b'\0' in b for b in (base, current, incoming)):
                     conflicts.append(name)
@@ -157,7 +216,7 @@ def plan(old, new, first, stage):
     return changes
 
 
-def install(changes, stage, commit, previous):
+def install(changes, stage, commit, previous, version):
     folder = Path(tempfile.mkdtemp(prefix='update_backup_', dir=LOGS))
     print('Sicherung:', folder)
     dirs = set()
@@ -173,7 +232,7 @@ def install(changes, stage, commit, previous):
             if parent.exists():
                 break
             dirs.add(parent.relative_to(ROOT).as_posix())
-    record = dict(commit=commit, previous=previous, backup=folder.relative_to(ROOT).as_posix(),
+    record = dict(commit=commit, previous=previous, version=version, backup=folder.relative_to(ROOT).as_posix(),
                   files=[(name, data is not None, hashlib.sha256((stage / name).read_bytes()).hexdigest())
                          for name, data in changes],
                   directories=sorted(dirs, key=len, reverse=True))
@@ -217,10 +276,38 @@ def update():
         raise ValueError('Unvollständiger Programmstand.')
     if 'support/s3-update.py' in old and 'support/s3-update.py' not in new:
         raise ValueError('Update-Hilfsdatei fehlt im neuen Stand.')
+    if 'VERSION' not in new and (commit != BOOTSTRAP or 'VERSION' in old):
+        raise ValueError('Die Veröffentlichung enthält keine VERSION.')
+    # The final legacy snapshot predates VERSION. Only this known snapshot
+    # can be imported without replacing the repair's initial release label.
+    version = release(new) if 'VERSION' in new else None
+    prior = release(old) if previous and 'VERSION' in old else None
+    target('VERSION')
+    local = VERSION.read_bytes() if VERSION.exists() else None
+    local_text = local.decode('ascii').strip() if local is not None else None
+    if prior and local_text != prior:
+        raise ValueError('Lokale Änderung an VERSION – keine Installation.')
+    if version:
+        baseline = prior or local_text
+        if baseline:
+            current, incoming = parse_version(baseline), parse_version(version)
+            if incoming < current:
+                raise ValueError('Ältere Veröffentlichung – kein Downgrade.')
+            if prior and incoming == current:
+                print('S3 ist bereits aktuell')
+                return
+        if not prior and local_text not in (None, '2026.12.1', version):
+            if 'VERSION' not in old or local != git('cat-file', 'blob', old['VERSION'][1], local=not previous):
+                raise ValueError('Lokale Änderung an VERSION – keine Installation.')
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         stage = Path(tmp) / 'files'
         changes = plan(old, new, not previous, stage)
-        install(changes, stage, commit, previous)
+        if version and local_text != version:
+            stage.mkdir(exist_ok=True)
+            (stage / 'VERSION').write_text(version + '\n')
+            changes.append(('VERSION', local))
+        install(changes, stage, commit, previous, version)
+    print('Installierte Version:', version or local_text)
     print('Update abgeschlossen. Installierter Commit:', commit[:12])
 
 
@@ -231,6 +318,9 @@ def interrupted(*_):
 if __name__ == '__main__':
     try:
         os.chdir(ROOT)
+        if sys.argv[1:] == ['--prepare-release']:
+            prepare_release()
+            sys.exit(0)
         target('support/.s3-update').mkdir(exist_ok=True)
         target('support/logs').mkdir(exist_ok=True)
         with (CACHE / 'update.lock').open('a') as lock:

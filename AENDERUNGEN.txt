@@ -1,7 +1,18 @@
-﻿s3_speedy005 – Kumulatives Menü- und Logo-Update
-Direkt in das bestehende Projekt entpacken.
+﻿s3_speedy005 – 2026.12.1
+Kumulatives Update für ein bestehendes S3-Projekt. Vor dem Einspielen eigene Änderungen an den enthaltenen Dateien sichern und vergleichen.
 
-s3 – Startanzeige bei ./s3 menu.
+VERSION – Gemeinsame Versionsnummer im Format JAHR.MONAT.REVISION.
+s3 – Anzeige der Veröffentlichung und Einstieg in ./s3 update_me.
+support/functions/_update – Aufruf und Protokollierung des Updaters.
+support/s3-update.py – Installation von master, Sicherung und Wiederherstellung, Schutz der lokalen README und des nativen Compilerprofils. Bei einem Konflikt mit einer Programmdatei bricht das Update vor der Installation ab.
+
+Veröffentlichung durch den Projektbetreuer
+Für 2026.12.1 die enthaltene VERSION gemeinsam mit allen Dateien im Projektstamm von master veröffentlichen. Für jede weitere Veröffentlichung einmal vor dem Commit im sauberen Release-Arbeitsverzeichnis ausführen
+python3 -IB support/s3-update.py --prepare-release
+
+Das Werkzeug erhöht die Revision oder startet im neuen Monat bei 1. Es ändert nur VERSION. Die Datei zusammen mit den Programmänderungen im selben Commit veröffentlichen. Kein automatischer Commit oder Push. Benutzer starten nur ./s3 update_me.
+
+Enthaltene Oberflächenänderungen
 speedy_s3.png – Unverändertes Originalbild im Projektstamm.
 support/functions/_logos – ASCII-Logos, Menühöhen nach Eintragszahl und umgebrochenem Text, Scrollbalken, Sixel-Erkennung mit Abfrage der Zellgröße und erneute Skalierung bei Größenwechseln. Neuzeichnung des Logos nach SIGWINCH. Dynamische Build-, Patch-, Download- und Logfenster mit Platz für das Logo. Die laufende Ausgabe und die Logansicht verwenden eine prozesslokale Terminalbeschreibung ohne ganzzeilige Scrollbefehle, damit das Logo am linken Rand stehen bleibt.
 support/s3-log-view.py – Zeilenumbruch ausschließlich für die sichtbare Ausgabe mit vorhandenem Python 3. Gespeicherte Logs werden für den scrollbaren Textdialog im Speicher aufbereitet. Ohne Python 3 bleibt die bisherige Dialogausgabe erhalten.
