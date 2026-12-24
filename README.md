@@ -1,4 +1,4 @@
-![s3_releases – Simple S3 Build System](speedy_s3.png)
+![s3_releases – Simple S3 Build System](speedy_s3_banner_01.png)
 
 # 🚀 s3_releases
 
