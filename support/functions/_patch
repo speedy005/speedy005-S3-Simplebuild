@@ -104,7 +104,7 @@ _apply_menupatch(){
 
 				mark_patched
 				rm -rf "$patchlog"
-			fi;)|"$gui" "$st_" "$bt_" "$title_" "$pb_" 12 62
+			fi;)|DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" "$pb_" 12 62
 				sleep 2
 }
 

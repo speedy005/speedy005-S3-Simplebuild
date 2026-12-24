@@ -195,7 +195,7 @@ _dialog_checkout(){
 			fi
 			sleep 1
 		fi
-	fi;) | "$gui" "$st_" "$bt_" "$title_" "$pb_" 5 52
+	fi;) | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" "$pb_" 5 52
 
 	if [ "${s3cfg_vars[NO_REPO_AUTOUPDATE]}" == "0" ]
 	then

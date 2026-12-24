@@ -16,10 +16,10 @@ bye(){
 s3logo(){
 echo -e $C"
     _________________
-   /   _____/\\_____  \\   ===========================
+   /   _____/\\_____  \\   $r_l///$C  S3  /  SpeedyNitro
    \_____  \\   _(__  <   $(printf '%-6s %29s' "$w_l"'Version' "$g_l$(version | head -n1 | awk '{print $1}')")$C
-   /        \\ /       \\  ===========================
-  /_______  //______  / $p_l by$y_l Gorgone$p_l 2021$C,$y_l speedy005$p_l 2026$C
-          \\/        \/   ===========================$C
+   /        \\ /       \\  -------------------------
+  /_______  //______  / $w_l by$C Gorgone$w_l 2021$C,$C speedy005$w_l 2026$C
+          \\/        \/   -------------------------$C
   $(printf "$SOURCE ${txt_repo::4}:" | xargs) $w_l$(basename ${repodir}) $($(REPOURLDIRTY) && printf "$r_l($txt_wc_deviation)")\n$W";
 };

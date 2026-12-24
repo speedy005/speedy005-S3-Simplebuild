@@ -59,7 +59,7 @@ lang_select(){
 		counter
 	done
 
-	lng=$("$gui" "$st_" "$bt_" "$title_" --title "-[ lang set ...to edit... ]-" "$rl_" "...langset...to...edit..." "${COUNT+7}" 40 0 "${MENU_OPTIONS[@]}")
+	lng=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --title " lang set ...to edit... " "$rl_" "...langset...to...edit..." "${COUNT+7}" 40 0 "${MENU_OPTIONS[@]}")
 	if [ ! "${LANG:0:2}" == "$lng" ]
 	then
 		for lng1 in "${langsupport[@]}"

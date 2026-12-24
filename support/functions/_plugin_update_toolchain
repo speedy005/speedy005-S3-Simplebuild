@@ -147,9 +147,9 @@ tcupdate(){
 			[ $COUNT -eq 0 ] && MENU_OPTIONS+=("" "$txt_s3tup_menu_toolchain_notfound" "$txt_s3tup_menu_toolchain_notfound");
 			clear;clear;
 
-			opts=$("$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--item-help" "--help-tags" "--default-item" "$tc" "--ok-label" "${txt_s3tup_menu_command_label_update}" "--cancel-label" "${txt_s3tup_menu_command_label_create}" "--help-button" "--help-label" "${txt_s3tup_menu_command_label_backup}" "--extra-button" "--extra-label" "${txt_s3tup_menu_command_label_repair}" "--title" "-[ ${txt_s3tup_menu_toolchain_title} ]-" \
+			opts=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" _s3_fit_dialog updater "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--item-help" "--help-tags" "--default-item" "$tc" "--ok-label" "${txt_s3tup_menu_command_label_update}" "--cancel-label" "${txt_s3tup_menu_command_label_create}" "--help-button" "--help-label" "${txt_s3tup_menu_command_label_backup}" "--extra-button" "--extra-label" "${txt_s3tup_menu_command_label_repair}" "--title" "-[ ${txt_s3tup_menu_toolchain_title} ]-" \
 				--menu "\n${txt_s3tup_menu_toolchain_text1} $COUNT ${txt_s3tup_menu_toolchain_text2}\n${txtcomp}" \
-				0 0 "$COUNT" "${MENU_OPTIONS[@]}");
+				20 78 3 "${MENU_OPTIONS[@]}");
 			ret="$?";
 			[ $ret -eq 2 ] && tc=$(echo "$opts" | awk '{printf $2}') || tc=$(echo "$opts" | awk '{printf $1}');
 
@@ -267,9 +267,9 @@ _integrate_libs(){
 			ret="0";
 		else
 			clear;clear;
-			opts=$("$gui" "--item-help" "--help-tags" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--default-item" "$lkey" "--ok-label" "${txt_s3tup_menu_command_label_start}" "--help-button" "--help-label" "${txt_s3tup_menu_command_label_info}" "--cancel-label" "$([ ! "$3" -gt 0 ] && echo "${txt_s3tup_menu_command_label_exit}" || echo "${txt_s3tup_menu_command_label_back}")" "--title" "-[ ${txt_s3tup_menu_library_title} - \Z2$tc\Zn ]-" "$cl_"\
+			opts=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "--item-help" "--help-tags" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--default-item" "$lkey" "--ok-label" "${txt_s3tup_menu_command_label_start}" "--help-button" "--help-label" "${txt_s3tup_menu_command_label_info}" "--cancel-label" "$([ ! "$3" -gt 0 ] && echo "${txt_s3tup_menu_command_label_exit}" || echo "${txt_s3tup_menu_command_label_back}")" "--title" "-[ ${txt_s3tup_menu_library_title} - \Z2$tc\Zn ]-" "$cl_"\
 				"\n${txt_s3tup_menu_library_text1}\n\Z2$prefixdir\Zn${txthint}\n\n${txt_s3tup_menu_library_text2}" \
-				0 0 "$COUNT" "${MENU_OPTIONS[@]}");
+				20 78 3 "${MENU_OPTIONS[@]}");
 			ret="$?"
 		fi;
 
@@ -329,7 +329,7 @@ _integrate_libs(){
 					bcd=$(cat "$configname" | grep ""$lkey"_tasks");
 					txt=$(echo -e "${txt_s3tup_menu_info_toolchain}$tcdir/$tc\n${txt_s3tup_menu_info_compiler}$compilername\n${txt_s3tup_menu_info_sysroot}$sysrootdir\n${txt_s3tup_menu_info_prefix}$prefixdir\n${txt_s3tup_menu_info_include}$includedir\n$sp\n\n${txt_s3tup_menu_info_library}\n$txt\n\n${txt_s3tup_menu_info_build}\n$(_replace_tokens "$(_tidy_tasks "$bcd" "$lkey")")");
 					tempfile=$(mktemp) && echo -e "$txt" > "$tempfile";
-					"$gui" "$st_" "$nc_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--no-ok" "--extra-button" "--extra-label" "${txt_s3tup_menu_command_label_back}" "--textbox" "$tempfile" 30 80;
+					DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$nc_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--no-ok" "--extra-button" "--extra-label" "${txt_s3tup_menu_command_label_back}" "--textbox" "$tempfile" 20 78;
 					rm -f "$tempfile" 2>/dev/null;
 				fi;;
 		esac;
@@ -386,9 +386,9 @@ _create_tc(){
 			[ $COUNT -eq 0 ] && MENU_OPTIONS+=("" "$txt_s3tup_menu_template_notfound" "off" "$txt_s3tup_menu_template_notfound");
 			clear;clear;
 
-			opts=$("$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--item-help" "--help-tags" "--default-item" "$tpl" "--ok-label" "${txt_s3tup_menu_command_label_download}" "--extra-button" "--extra-label" "${txt_s3tup_menu_command_label_start}" "--cancel-label" "${txt_s3tup_menu_command_label_setup}" "--help-button" "--help-label" "${txt_s3tup_menu_command_label_edit}" "--title" "-[ ${txt_s3tup_menu_template_title} ]-" "$cl_"\
+			opts=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--item-help" "--help-tags" "--default-item" "$tpl" "--ok-label" "${txt_s3tup_menu_command_label_download}" "--extra-button" "--extra-label" "${txt_s3tup_menu_command_label_start}" "--cancel-label" "${txt_s3tup_menu_command_label_setup}" "--help-button" "--help-label" "${txt_s3tup_menu_command_label_edit}" "--title" "-[ ${txt_s3tup_menu_template_title} ]-" "$cl_"\
 				 "\n${txt_s3tup_menu_template_text1} $COUNT ${txt_s3tup_menu_template_text2}\n\n\Z1${txt_s3tup_menu_template_text3} \Zb${txt_s3tup_menu_template_text4}\ZB ${txt_s3tup_menu_template_text5}\Zn" \
-				 0 0 "$COUNT" "${MENU_OPTIONS[@]}");
+				 20 78 3 "${MENU_OPTIONS[@]}");
 			ret="$?";
 		fi;
 
@@ -597,7 +597,7 @@ _create_tc(){
 								fi;
 
 								#compress toolchain
-								_compress "$dldir/$(decode "$_t1e")$tpl.tar.xz" "$tcdir/$tpl" | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_compress_title} $tpl ${txt_to} $(decode "$_t1e")$tpl.tar.xz ]- " "$pb_" "$_lines" "$_cols";
+								_compress "$dldir/$(decode "$_t1e")$tpl.tar.xz" "$tcdir/$tpl" | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_compress_title} $tpl ${txt_to} $(decode "$_t1e")$tpl.tar.xz ]- " "$pb_" "$_lines" "$_cols";
 
 								#create toolchain.cfg
 								props=$(_get_template_properties "$cttpldir/$tpl");
@@ -707,7 +707,7 @@ _backup(){
 	tpl_type_name="$(echo "$template_type" | awk -F';' '{print $2}' | xargs)";
 	source "$tccfgdir/$src" && target="${_compiler%?}" && sysroot="$_sysroot" && lsd="$_libsearchdir" && desc="$_description" && info="$_tc_info" && sb="$_self_build" && eu="$extra_use" && ecc="$extra_cc" && el="$extra_ld"  && ec="$extra_c" && estrip="$_extract_strip" && du="$default_use";
 	_create_toolchaincfg "$tcdir/$src" "$dest" "$target" "$sysroot" "$lsd" "$desc" "$info" "$xzfile" "$sb" "tpl_type_name" "$eu" "$ecc" "$el" "$ec" "$estrip" "$tpl_type" "$_toolchainfilename" "$du";
-	) | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_backup_title} ${src} ${txt_to} $(basename "$xzfile") ]- " "$pb_" "$_lines" "$_cols";
+	) | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_backup_title} ${src} ${txt_to} $(basename "$xzfile") ]- " "$pb_" "$_lines" "$_cols";
 	[ -f "$newtccfgfile" ] && echo "$dest";
 };
 _build_library(){
@@ -727,7 +727,7 @@ _build_library(){
 			cd "$libsrcdir";
 			( eval "${tasks[@]}" ) 2>&1
 		) | _log "$lf"
-	) | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_build_library_title} $desc ]- " "$pb_" "$_lines" "$_cols";sleep 2;
+	) | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_build_library_title} $desc ]- " "$pb_" "$_lines" "$_cols";sleep 2;
 
 	#build error message
 	error_on_build=$(grep -cw1 Error "$lf");
@@ -813,7 +813,7 @@ _ctng_setup(){
 		echo -e "$CTNG_ROOT_BUILD_ERROR$CTNG_ROOT_BUILD_CMD";
 		sleep 5;
 	fi;
-	) | _log "$logfile" | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_ctng_setup_title} crosstool-NG ]- " "$pb_" "$_lines" "$_cols";
+	) | _log "$logfile" | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_ctng_setup_title} crosstool-NG ]- " "$pb_" "$_lines" "$_cols";
 };
 _fng_setup(){
 	_sz; # Prepare DIALOG settings
@@ -843,7 +843,7 @@ _fng_setup(){
 		echo -e "$CTNG_ROOT_BUILD_ERROR$CTNG_ROOT_BUILD_CMD";
 		sleep 5;
 	fi;
-	) | _log "$logfile" | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_fng_setup_title} Freetz-NG ]- " "$pb_" "$_lines" "$_cols";
+	) | _log "$logfile" | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_fng_setup_title} Freetz-NG ]- " "$pb_" "$_lines" "$_cols";
 };
 _andk_setup(){
 	_sz; # Prepare DIALOG settings
@@ -871,7 +871,7 @@ _andk_setup(){
 		echo -e "$CTNG_ROOT_BUILD_ERROR$CTNG_ROOT_BUILD_CMD";
 		sleep 5;
 	fi;
-	) | _log "$logfile" | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_andk_setup_title} Android-NDK ]- " "$pb_" "$_lines" "$_cols";
+	) | _log "$logfile" | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_andk_setup_title} Android-NDK ]- " "$pb_" "$_lines" "$_cols";
 };
 _oesdk_setup(){
 	_sz; # Prepare DIALOG settings
@@ -900,7 +900,7 @@ _oesdk_setup(){
 		echo -e "Build as root is not recommended for Open Embedded SDK builds.";
 		sleep 5;
 	fi;
-	) | _log "$logfile" | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ Open Embedded SDK Setup ]- " "$pb_" "$_lines" "$_cols";
+	) | _log "$logfile" | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ Open Embedded SDK Setup ]- " "$pb_" "$_lines" "$_cols";
 };
 _dl(){
 	local url="$1"
@@ -915,20 +915,20 @@ _dl(){
 			# File exists: check if server is reachable before downloading
 			if wget --spider --timeout=10 "$url" 2>/dev/null; then
 				cd "$dldir"
-				wget -N "$url" 2>&1 | stdbuf -o0 awk '/[.] +[0-9][0-9]?[0-9]?%/ { print substr($0,63,3) }' | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_download_title} $desc ]- " --gauge "  $txt_loading $txt_wait" 6 74
+				wget -N "$url" 2>&1 | stdbuf -o0 awk '/[.] +[0-9][0-9]?[0-9]?%/ { print substr($0,63,3) }' | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_download_title} $desc ]- " --gauge "  $txt_loading $txt_wait" 6 74
 			fi
 			# Server not reachable: keep existing local file
 		else
 			# File does not exist: download
 			cd "$dldir"
-			wget -N "$url" 2>&1 | stdbuf -o0 awk '/[.] +[0-9][0-9]?[0-9]?%/ { print substr($0,63,3) }' | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_download_title} $desc ]- " --gauge "  $txt_loading $txt_wait" 6 74
+			wget -N "$url" 2>&1 | stdbuf -o0 awk '/[.] +[0-9][0-9]?[0-9]?%/ { print substr($0,63,3) }' | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_download_title} $desc ]- " --gauge "  $txt_loading $txt_wait" 6 74
 		fi
 	else
 		# Filename not in URL: use --content-disposition
 		[ -d "$dldir/#tmp" ] && rm -rf "$dldir/#tmp"
 		mkdir --parents "$dldir/#tmp"
 		cd "$dldir/#tmp"
-		wget --content-disposition "$url" 2>&1 | stdbuf -o0 awk '/[.] +[0-9][0-9]?[0-9]?%/ { print substr($0,63,3) }' | "$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_download_title} $desc ]- " --gauge "  $txt_loading $txt_wait" 6 74
+		wget --content-disposition "$url" 2>&1 | stdbuf -o0 awk '/[.] +[0-9][0-9]?[0-9]?%/ { print substr($0,63,3) }' | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ ${txt_s3tup_menu_download_title} $desc ]- " --gauge "  $txt_loading $txt_wait" 6 74
 
 		if [ $? -eq 0 ]; then
 			fname="$(ls -t | head -n1)"
@@ -981,7 +981,7 @@ _extract(){
 		cd "$edir";
 		BEFORE=(.*/ */);
 
-		command "${c[@]}" "$i" |"$gui" "$st_" "$bt_" "$title_ \Z0$pdesc\Zn" "--colors" "--title" " -[ $txt_extracting $i ]- " "$pb_" 20 74;
+		command "${c[@]}" "$i" |DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_ \Zb$pdesc\Zn" "--colors" "--title" " -[ $txt_extracting $i ]- " "$pb_" 20 74;
         ((e = e || $?));
 
 		AFTER=(.*/ */);

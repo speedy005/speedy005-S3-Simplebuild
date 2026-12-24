@@ -29,7 +29,7 @@ _save_profile(){
 	if [ -f "$menudir/$_toolchainname.save" ]
 	then
 		source "$menudir/$_toolchainname.save"
-		input=$("$gui" "$st_" "$bt_" "$title_" --title " -[ $1 Toolchain ]- " $ip_ "\n SAVE PROFILE\n" 0 0 "$_toolchainname")
+		input=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --title " $1 Toolchain " $ip_ "\n SAVE PROFILE\n" 0 0 "$_toolchainname")
 		echo $enabled $usevars | sed -e 's/CARDREADER_//g;s/READER_//g;s/MODULE_//g;s/HAVE_//g;s/WEBIF_//g;s/WITH_//g;s/CS_//g;s/_CHARSETS//g;s/CW_CYCLE_CHECK/CWCC/g;s/SUPPORT//g;' >"$profdir/$input.profile"
 	fi
 }
@@ -53,9 +53,9 @@ _load_profile(){
 			SELECTION+=($e '<')
 		done
 
-		pselect=$("$gui" "$st_" "$bt_" "$title_" --no-cancel --title " -[ $txt_select_profile_title ]- " --menu "\n $txt_select_profile\n\n" 0 0 "$i" "${SELECTION[@]}")
+		pselect=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --no-cancel --title " $txt_select_profile_title " --menu "\n $txt_select_profile\n\n" 18 75 8 "${SELECTION[@]}")
 		[ $? = 255 ] && loadprofile="yes" && _toolchain_build_menu
-		"$gui" "$st_" "$bt_" "$title_" --yesno "\n$txt_confirm_profile_select\n\n$pselect\n\n" 0 0
+		DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --yesno "\n$txt_confirm_profile_select\n\n$pselect\n\n" 0 0
 		response=$?
 
 		case "$response" in
@@ -97,7 +97,7 @@ _load_profile(){
 			loadprofile="yes"
 		fi
 	else
-		$gui --msgbox "\n$txt_no_profile_found \n " 0 0
+		DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" $gui --colors --msgbox "\n\Z1\Zb$txt_no_profile_found \n \Zn" 0 0
 	fi
 	loadprofile="no"
 }

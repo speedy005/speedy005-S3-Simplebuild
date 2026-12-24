@@ -10,6 +10,10 @@ _nl(){
 	printf "$rs_\n"
 }
 _set_dialog_types(){
+	_s3_dialogrc="$sdir/speedynitro.dialogrc"
+	if [[ -n ${HOME:-} && -f "$HOME/.dialogrc" && -r "$HOME/.dialogrc" ]]; then
+		_s3_dialogrc="$HOME/.dialogrc"
+	fi
 	gui="$(type -pf dialog)"
 	st_="--stdout"
 	ib_="--infobox"
@@ -19,7 +23,8 @@ _set_dialog_types(){
 	rl_="--radiolist"
 	bt_="--backtitle"
 	pb_="--progressbox"
-	title_="SIMPLEBUILD3 $(version | tr '\n' ' ')"
+	title_="SpeedyNitro / S3 Simplebuild $(version | tr '\n' ' ')"
+	title_="${title_%% by *}"
 }
 cedit(){
 	s3cfg_menu
@@ -169,7 +174,7 @@ _clean(){
 	_nl
 }
 _sz(){
-	lmin=24
+	lmin=23
 	lmax=40
 	_lin=$(tput lines)
 	cmin=79
@@ -265,20 +270,20 @@ _init_menu(){
 }
 _select_menu(){
 	revision_="$($(USEGIT) && printf "$(COMMIT)" || printf "r$(REVISION)")"
-	_menutext="Simplebuild3 $(version | head -n1 | awk '{print $1}')\n $(REVISION)$($(USEGIT) && printf " @ $(COMMIT) @ $(BRANCH)" || printf " on $(BRANCH)")"
+	_menutext="S3 Simplebuild  /  $(version | head -n1 | awk '{print $1}')\n $(REVISION)$($(USEGIT) && printf " @ $(COMMIT) @ $(BRANCH)" || printf " on $(BRANCH)")"
 	menu_options=( "Continue" "$txt_firstmenu_continue $revision_" "CHANGE" "$txt_firstmenu_chose" "CEDIT" "$txt_firstmenu_cedit" "TCUPDATE" "$txt_firstmenu_tcupdate" "LANG" "$txt_firstmenu_lang" "EXIT" "$txt_firstmenu_exit" )
 	if declare -F _speedy005_is_repo >/dev/null 2>&1 && _speedy005_is_repo; then
 		menu_options+=( "SPATCH" "Speedy005 Metadaten-Patch" )
 	fi
 	smenu=$(
-	"$gui" "$st_" "$bt_" "$title_" "$nc_" --title "-[ $txt_start_menu$(REPOIDENT) ]-" --menu "\n $_menutext" 15 55 8 "${menu_options[@]}")
+	DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" "$nc_" --title " $txt_start_menu$(REPOIDENT) " --menu "\n $_menutext" 15 55 8 "${menu_options[@]}")
 	[ $? = 255 ] && _select_menu
 
 	case $smenu in
 		Continue)
 					if [ ! -f "${repodir}/config.sh" ]
 					then
-						"$gui" "$st_" "$bt_" "$title_" --infobox "\n  $txt_no oscam-${REPO} $txt_found" 5 35
+						DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --colors --infobox "\n\Z1\Zb  $txt_no oscam-${REPO} $txt_found\Zn" 5 35
 						sleep 2
 						_select_menu
 					else
@@ -287,9 +292,9 @@ _select_menu(){
 		CHANGE)
 					if $(USEGIT)
 					then
-						_rev=$("$gui" "$st_" "$nc_" --cr-wrap "$ip_" "Commit: by sha, tag or branch name \nCommit: 0 = $txt_latest" 9 38 0)
+						_rev=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$nc_" --cr-wrap "$ip_" "Commit: by sha, tag or branch name \nCommit: 0 = $txt_latest" 9 38 0)
 					else
-						new_rev=$("$gui" "$st_" "$nc_" --cr-wrap "$ip_" "Revision: 7000+ \nRevision: 0 = $txt_latest" 9 35 0)
+						new_rev=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$nc_" --cr-wrap "$ip_" "Revision: 7000+ \nRevision: 0 = $txt_latest" 9 35 0)
 						[[ $new_rev =~ ^-?[0-9]+$ ]] && [ ! "$new_rev" -le "7000" ] && _rev="$new_rev" || _rev=0
 					fi
 					[ ! -z "$_rev" ] && check_url "$trunkurl" && _dialog_checkout1 "$_rev"
@@ -312,7 +317,7 @@ _select_menu(){
 				done < "$branding_file"
 			fi
 
-			spatch_choice=$("$gui" "$st_" "$bt_" "$title_" --title "Speedy005 Metadaten-Patch" --menu "\n Camname: $camname\n C-Build: $c_build\n HTML-Build: $html_build\n\nWas möchtest du ändern?" 17 72 5 \
+			spatch_choice=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --title "Speedy005 Metadaten-Patch" --menu "\n Camname: $camname\n C-Build: $c_build\n HTML-Build: $html_build\n\nWas möchtest du ändern?" 17 72 5 \
 				"timing" "Zeitpunkt der Patch-Anwendung" \
 				"camname" "Camname in oscam.c" \
 				"cbuild" "Build-Text in oscam.c" \
@@ -323,7 +328,7 @@ _select_menu(){
 				nochange)
 					mkdir -p "$configdir"
 					: > "$configdir/speedy005_nochange_once"
-					"$gui" "$st_" "$bt_" "$title_" --msgbox "Der nächste Checkout erfolgt ohne automatische Speedy005-Anpassung.\n\nDie normale Patch-Zeitsteuerung bleibt danach erhalten." 9 68
+					DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --msgbox "Der nächste Checkout erfolgt ohne automatische Speedy005-Anpassung.\n\nDie normale Patch-Zeitsteuerung bleibt danach erhalten." 9 68
 					;;
 				timing)
 					current_mode="$(_speedy005_patch_mode)"
@@ -332,11 +337,11 @@ _select_menu(){
 					else
 						current_label="Direkt nach Checkout"
 					fi
-					patch_choice=$("$gui" "$st_" "$bt_" "$title_" --title "Patch-Zeitpunkt" --menu "\n Aktuell: $current_label\n\nWann soll der Patch angewendet werden?" 12 58 2 "checkout" "Direkt nach Checkout" "after_repo_patch" "Erst nach Repo-Patch")
+					patch_choice=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --title "Patch-Zeitpunkt" --menu "\n Aktuell: $current_label\n\nWann soll der Patch angewendet werden?" 12 58 2 "checkout" "Direkt nach Checkout" "after_repo_patch" "Erst nach Repo-Patch")
 					case "$patch_choice" in
 						checkout|after_repo_patch)
 							printf 'mode=%s\n' "$patch_choice" > "$configdir/speedy005_patch.conf"
-							"$gui" "$st_" "$bt_" "$title_" --infobox "\n Einstellung gespeichert." 5 38
+							DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --infobox "\n Einstellung gespeichert." 5 38
 							sleep 1;;
 					esac
 					;;
@@ -354,7 +359,7 @@ _select_menu(){
 							current_value="$html_build";;
 					esac
 
-					new_value=$("$gui" "$st_" "$bt_" "$title_" --title "$field_label" --inputbox "\nNeuen Wert eingeben:" 8 65 "$current_value")
+					new_value=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --title "$field_label" --inputbox "\nNeuen Wert eingeben:" 8 65 "$current_value")
 					dialog_status=$?
 
 					if [ "$dialog_status" -eq 0 ]; then
@@ -368,9 +373,9 @@ _select_menu(){
 						patch_status=$?
 
 						if [ "$patch_status" -eq 0 ]; then
-							"$gui" "$st_" "$bt_" "$title_" --msgbox "$patch_output" 10 70
+							DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --msgbox "$patch_output" 10 70
 						else
-							"$gui" "$st_" "$bt_" "$title_" --msgbox "Fehler beim Anwenden:\n\n$patch_output" 12 70
+							DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --colors --msgbox "\Z1\ZbFehler beim Anwenden:\n\n$patch_output\Zn" 12 70
 						fi
 					fi
 					;;
@@ -410,7 +415,7 @@ _oscam_extra_menu(){
 		fi
 	done
 
-	oextra=$("$gui" "$st_" "$nc_" "$bt_" "$title_" --title "-[ Oscam EXTRA$(REPOIDENT) ]-" "$cl_" " OPTIONS " 19 40 12 ${MENU_OPTIONS[@]});
+	oextra=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$nc_" "$bt_" "$title_" --title " Oscam EXTRA$(REPOIDENT) " "$cl_" " OPTIONS " 19 40 12 ${MENU_OPTIONS[@]});
 	[ $? = 255 ] && _toolchain_config_menu
 
 	for e in $(printf '%s\n' "${!USE_vars[@]}" | sort -u | xargs)
@@ -446,7 +451,7 @@ _build_extra_menu(){
 	do
 		[ "${#USE_vars[$e]}" -gt "4" ] && MENU_OPTIONS+=( "$e" "$e=1" on ) || MENU_OPTIONS+=( "$e" "$e=1" off )
 	done
-	bextra=$("$gui" "$st_" "$nc_" "$bt_" "$title_" --title "-[ Build EXTRA$(REPOIDENT) ]-" "$cl_" " OPTIONS " 17 45 3 ${MENU_OPTIONS[@]})
+	bextra=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$nc_" "$bt_" "$title_" --title " Build EXTRA$(REPOIDENT) " "$cl_" " OPTIONS " 17 45 3 ${MENU_OPTIONS[@]})
 	[ $? = 255 ] && _build_extra_menu
 	USE_vars[USE_PATCH]=
 	USE_vars[STATIC_LIBCRYPTO]=
@@ -499,7 +504,7 @@ _pre_main_menu(){
 		fi
 	fi
 
-	out=$("$gui" --help-button --help-label INFO --title "-[ Toolchain Menu $(version | head -n1 | awk '{print $1}')$(REPOIDENT) ]-" --menu "$txt_t_menu1$REVISION" "${COUNT+8}" 75 0 "${MENU_OPTIONS}")
+	out=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" --help-button --help-label INFO --title " Toolchain Menu $(version | head -n1 | awk '{print $1}')$(REPOIDENT) " --menu "$txt_t_menu1$REVISION" "${COUNT+8}" 75 0 "${MENU_OPTIONS}")
 	IFS=$OIFS
 	first=$(echo "$out" | awk '{printf $1}')
 	tc_info=$(echo "$out" | awk '{printf $2}')
@@ -540,7 +545,7 @@ _gtedit(){
 	if [ -f "$tccfgdir/$_toolchainname" ]
 	then
 		source "$tccfgdir/$_toolchainname"
-		input=$("$gui" "$st_" "$bt_" "$title_" --title " -[ $1 Toolchain$(REPOIDENT) ]- " --inputbox "\n CONF_DIR=$_oscamconfdir_default 'default'\n [ESC] = default\n" 0 0 "$_oscamconfdir_custom")
+		input=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" --title " $1 Toolchain$(REPOIDENT) " --inputbox "\n CONF_DIR=$_oscamconfdir_default 'default'\n [ESC] = default\n" 0 0 "$_oscamconfdir_custom")
 		retval=$?
 
 		case $retval in
@@ -676,7 +681,7 @@ s3cfg_menu(){
 	done
 
 	IFS="#"
-	erg=$("$gui" "$st_" "$bt_" "$title_" "$cl_" "enable/disable options" 16 45 10 ${CFG_MENU[@]})
+	erg=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" "$cl_" "enable/disable options" 16 45 10 ${CFG_MENU[@]})
 	IFS=$old_IFS
 
 	for e1 in "${!s3cfg_vars[@]}"
@@ -713,7 +718,7 @@ _stapi_select(){
 		stapivar=''
 		addstapi=
 		USESTRING=
-		stapimode=$($gui $rl_ " SELECT STAPI MODE" 12 0 5 0 "STAPI_OFF" on 1 "USE_STAPI" off 2 "USE_STAPI5 UFS916" off 3 "USE_STAPI5 UFS916003" off 4 "USE_STAPI5 OPENBOX" off 3>&1 1>&2 2>&3)
+		stapimode=$(DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" $gui $rl_ " SELECT STAPI MODE" 12 0 5 0 "STAPI_OFF" on 1 "USE_STAPI" off 2 "USE_STAPI5 UFS916" off 3 "USE_STAPI5 UFS916003" off 4 "USE_STAPI5 OPENBOX" off 3>&1 1>&2 2>&3)
 		usevars=$(echo $usevars | sed "s@USE_STAPI5@@" | xargs)
 		usevars=$(echo $usevars | sed "s@USE_STAPI@@" | xargs)
 
@@ -736,7 +741,7 @@ _stapi_select(){
 
 		save_config
 	else
-		"$gui" "$st_" --title "STAPI INFO" --msgbox "NOT for $_toolchainname" 0 0
+		DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" --title "STAPI INFO" --colors --msgbox "\Z1\ZbNOT for $_toolchainname\Zn" 0 0
 		_toolchain_config_menu
 	fi
 }

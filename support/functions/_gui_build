@@ -189,20 +189,20 @@ _gui_build(){
 	then
 		rm "$bdir/$oscam_name.debug"
 		printf "\n $txt_delete $oscam_name.debug\n"|tee -a "$ldir/$log_name"
-	fi;) | "$gui" "$st_" --colors --title " -[ Build$(REPOIDENT) ]- " "$pb_" "$_lines" "$_cols"
+	fi;) | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" --colors --title " Build$(REPOIDENT) " "$pb_" "$_lines" "$_cols"
 	sleep 2
 
 #post-build QEMU smoke test
 	error_on_build=$(grep -Ec1 'error( |:)' "$ldir/$log_name")
 	if [ "$error_on_build" -eq "0" ]; then
-		(_postbuild_qemu_test "$bdir/$oscam_name" "$ldir/$log_name" "gui") | tee -a "$ldir/$log_name" | "$gui" "$st_" --colors --title " -[ QEMU Smoke Test ]- " "$pb_" "$_lines" "$_cols"
+		(_postbuild_qemu_test "$bdir/$oscam_name" "$ldir/$log_name" "gui") | tee -a "$ldir/$log_name" | DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" --colors --title " QEMU Smoke Test " "$pb_" "$_lines" "$_cols"
 		sleep 2
 	fi
 
 #tar
 	if [ "${USE_vars[USE_TARGZ]}" == "USE_TARGZ=1" ]
 	then
-		(tar_cam_gui "$oscam_name" "$(cat "$targztmp")") |tee -a "$ldir/$log_name"| "$gui" "$st_" --title " -[ TAR Binary ]- " "$pb_" 10 70
+		(tar_cam_gui "$oscam_name" "$(cat "$targztmp")") |tee -a "$ldir/$log_name"| DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" --title " TAR Binary " "$pb_" 10 70
 		sleep 2
 	fi
 
