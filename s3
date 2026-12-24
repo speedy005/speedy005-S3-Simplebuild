@@ -63,6 +63,26 @@ tcdir="$sdir/toolchains"
 tdir="$sdir/translation"
 tccfgdir="$sdir/toolchains.cfg"
 
+# Only a fully installed update supplies the displayed revision.
+if [[ -d "$sdir/.s3-update/objects" ]] &&
+   s3_revision=$(git --git-dir="$sdir/.s3-update" rev-parse --verify --short=12 'refs/s3/installed^{commit}' 2>/dev/null); then
+    VERSIONCOUNTER="$s3_revision"
+fi
+unset s3_revision
+
+# Do not migrate files, normalize user URLs or initialize builds before an update.
+if [[ ${1:-} == update_me ]]; then
+    for module in _ansi _logos _misc _git _repo _update; do
+        source "$fdir/$module" || exit 1
+    done
+    initializeANSI
+    repodir="$workdir/oscam-git"
+    trunkurl=$(git -C "$repodir" config --get remote.origin.url 2>/dev/null || true)
+    update_me
+    exit $?
+fi
+
+
 ###############################################################################
 # Create directories
 ###############################################################################
