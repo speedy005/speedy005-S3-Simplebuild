@@ -14,7 +14,8 @@ _set_dialog_types(){
 	if [[ -n ${HOME:-} && -f "$HOME/.dialogrc" && -r "$HOME/.dialogrc" ]]; then
 		_s3_dialogrc="$HOME/.dialogrc"
 	fi
-	gui="$(type -pf dialog)"
+	_s3_dialog_bin="$(type -pf dialog)"
+	gui=_s3_logo_menu
 	st_="--stdout"
 	ib_="--infobox"
 	ip_="--inputbox"

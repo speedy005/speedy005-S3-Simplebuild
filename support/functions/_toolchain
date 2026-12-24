@@ -727,14 +727,14 @@ _s3_fit_dialog(){
 	shift 2
 	local REPLY width height prompt line text tag desc stride=2 longest=0 widest=0 i next
 	local -a options=() rows=()
-	width=$(tput cols 2>/dev/null) || width=80
-	height=$(tput lines 2>/dev/null) || height=24
-	if (( width < 40 || height < 12 )); then
+	local view_cols view_rows view_left view_width view_height
+	_s3_view_size
+	if (( view_cols < 60 || view_rows < 18 )); then
 		"$program" "$@"
 		return $?
 	fi
-	width=$((width - 2))
-	height=$((height - 4))
+	width=$view_width
+	height=$view_height
 	while (( $# )) && [[ $1 != --menu && $1 != --infobox ]]; do
 		options+=("$1")
 		shift
@@ -760,7 +760,7 @@ _s3_fit_dialog(){
 			while [[ -n $prompt ]]; do
 				line=${prompt%%\\n*}
 				_s3_fit_text "$line" "$((width - 6))"
-				text+="$REPLY\n"
+				[[ $mode == build && $line == *------------------* ]] || text+="$REPLY\n"
 				[[ $line == "$prompt" ]] && break
 				prompt=${prompt#*\\n}
 			done

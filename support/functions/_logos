@@ -1,25 +1,401 @@
 #!/bin/bash
 
 ologo(){
-	echo -en "$w_h";
-	printf "  %-s\n" "  ___  ____   ___" " / _ \\/ ___| / __|__ _ _ __ ___" "| | | \\___ \\| |  / _\` | '_ \` _ \ " "| |_| |___) | |_| (_| | | | | | |" " \\___/|____/ \\___\\__,_|_| |_| |_|" " ";
-};
+    local cyan='' red='' white='' reset=''
+    if [[ -t 1 ]]; then
+        cyan=$C red=$r_l white=$w_l reset=$W
+    fi
+    printf '%b\n' \
+        "  ${red}/// ${cyan}s3_speedy005  ${red}>> ${white}OSCam Build Tool" \
+        "  ${cyan}====[ SpeedyNitro ]============${red}///${reset}"
+}
 slogo(){
-	echo -en "$w_h";
-	printf "  %-s\n" "     _                            _                         _ " " ___| |_ _ __ ___  __ _ _ __ ___ | |__   ___   __ _ _ __ __| |" "/ __| __| '__/ _ \/ _\` | '_ \` _ \| '_ \ / _ \ / _\` | '__/ _\` |" "\__ \ |_| | |  __/ (_| | | | | | | |_) | (_) | (_| | | | (_| |" "|___/\__|_|  \___|\__,_|_| |_| |_|_.__/ \___/ \__,_|_|  \__,_|" "                                                              ";
-};
+    printf '%b\n' \
+        "  ${C}  _____   _____    ${r_l}/// ${C}s3_speedy005" \
+        "  ${C} / ___/  /__  /    ${r_l}/// ${w_l}OSCam Build Tool" \
+        "  ${C} \\__ \\    /_ <     ${r_l}>>> ${C}SpeedyNitro" \
+        "  ${C}___/ /  ___/ /     ${r_l}====================" \
+        "  ${C}/____/  /____/${W}"
+}
 bye(){
 	clear;
 	s3logo;
 	exit;
 };
 s3logo(){
-echo -e $C"
-    _________________
-   /   _____/\\_____  \\   $r_l///$C  S3  /  SpeedyNitro
-   \_____  \\   _(__  <   $(printf '%-6s %29s' "$w_l"'Version' "$g_l$(version | head -n1 | awk '{print $1}')")$C
-   /        \\ /       \\  -------------------------
-  /_______  //______  / $w_l by$C Gorgone$w_l 2021$C,$C speedy005$w_l 2026$C
-          \\/        \/   -------------------------$C
-  $(printf "$SOURCE ${txt_repo::4}:" | xargs) $w_l$(basename ${repodir}) $($(REPOURLDIRTY) && printf "$r_l($txt_wc_deviation)")\n$W";
-};
+	printf '%b\n' \
+		"  ${r_l}/// ${C}SpeedyNitro  ${r_l}// ${w_l}S3 ${C}======================" \
+		"  ${C}    ______   _____    ${r_l}/// ${C}s3_speedy005" \
+		"  ${C}   / ____/  /__  /    ${r_l}/// ${w_l}OSCam Build Tool" \
+		"  ${C}  /___  /    /_ <     ${r_l}>>> ${w_l}Version ${C}$(version | head -n1 | awk '{print $1}')" \
+		"  ${C} ____/ /   ___/ /     ${r_l}/// ${w_l}Gorgone 2021 ${r_l}/ ${w_l}speedy005 2026" \
+		"  ${C}/_____/   /____/      ${r_l}=============================="
+	echo -e "  ${C}$(printf "$SOURCE ${txt_repo::4}:" | xargs) $w_l$(basename ${repodir}) $($(REPOURLDIRTY) && printf "$r_l($txt_wc_deviation)")\n$W"
+}
+
+# Ask only before the splash, never while dialog owns the keyboard.
+_s3_logo_probe(){
+    local reply='' cap
+    _s3_graphics=0
+    _s3_cw=8
+    _s3_ch=16
+    [[ -z ${TMUX:-}${STY:-}${KITTY_WINDOW_ID:-} && ${TERM_PROGRAM:-} != iTerm.app && ${TERM:-} != xterm-kitty ]] || return 0
+    if [[ -n ${WT_SESSION:-} || ${TERM:-} == *sixel* ]] || tput -x Sixel 2>/dev/null >/dev/null; then
+        _s3_graphics=1
+    fi
+    if [[ $1 != margin && -t 0 && -t 1 && ${TERM:-dumb} != dumb ]] && ! read -r -t 0; then
+        printf '\e[16t\e[c'
+        if IFS= read -rs -t 0.30 -d c reply && [[ $reply == *$'\e[?'* ]]; then
+            cap=${reply##*$'\e[?'}
+            if [[ ";$cap;" == *';4;'* ]]; then _s3_graphics=1; else _s3_graphics=0; fi
+            if [[ $reply =~ \[6\;([0-9]+)\;([0-9]+)t ]]; then
+                if (( BASH_REMATCH[1] >= 6 && BASH_REMATCH[2] >= 3 )); then
+                    _s3_ch=${BASH_REMATCH[1]}
+                    _s3_cw=${BASH_REMATCH[2]}
+                fi
+            fi
+        fi
+    fi
+    return 0
+}
+
+_s3_logo_extent(){
+    local h=$(( ($1-6)*_s3_ch )) w=$(( ($2-1)*_s3_cw ))
+    (( w > h )) && w=$h
+    (( w > 1254 )) && w=1254
+    _s3_extent=$w
+}
+
+# Keep the splash and terminal image separate from the dialog result.
+_s3_logo_start(){
+    local logo="$workdir/speedy_s3.png" ps data n hex prefix=''
+    [[ ${1:-} == margin ]] && prefix='$S3MarginOnly = $true; '
+    _s3_logo_ready=1
+    _s3_logo_pixels=()
+    _s3_sixel=''
+    if [[ -z ${_s3_graphics:-} ]]; then _s3_logo_probe "${1:-}"; fi
+    if (( _s3_graphics )); then
+        local view_cols view_rows view_width view_height view_left _s3_extent
+        _s3_view_size
+        _s3_logo_extent "${2:-$view_rows}" "${3:-$view_left}"
+        _s3_sixel_size=$_s3_extent
+        if (( _s3_extent > 0 )); then
+            prefix+="\$S3Size = $_s3_extent; "
+        fi
+    fi
+    if [[ -r $logo && ( -n ${WSL_DISTRO_NAME:-} || -n ${WSL_INTEROP:-} ) ]]; then
+        ps=$(command -v powershell.exe || printf '%s' /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe)
+        if [[ -x $ps && -r $workdir/support/s3-logo.ps1 ]] &&
+           data=$(cd "$workdir" && "$ps" -NoLogo -NoProfile -NonInteractive -STA \
+                -Command "$prefix$(<"$workdir/support/s3-logo.ps1")" </dev/null 2>/dev/null); then
+            while IFS=: read -r n hex; do
+                hex=${hex%$'\r'}
+                if [[ $n == SIXEL ]]; then
+                    _s3_sixel=$hex
+                elif [[ $n =~ ^[1-9][0-9]?$ && $hex =~ ^[0-9A-F]+$ ]] && (( ${#hex} == n*n*8 )); then
+                    _s3_logo_pixels[n]=$hex
+                fi
+            done < <(printf '%s\n' "$data")
+            return 0
+        fi
+    fi
+    [[ ${1:-} == margin ]] && return 0
+    [[ ${TERM:-dumb} != dumb ]] || return 0
+    clear
+    if [[ -r $logo ]] && command -v chafa >/dev/null 2>&1 &&
+       chafa --size 40x20 "$logo" 2>/dev/null; then
+        :
+    elif [[ -r $logo && -n ${KITTY_WINDOW_ID:-} ]] && command -v kitty >/dev/null 2>&1 &&
+         kitty +kitten icat --place 40x20@0x0 "$logo" 2>/dev/null; then
+        :
+    elif [[ -r $logo && ${TERM_PROGRAM:-} == iTerm.app ]] && command -v imgcat >/dev/null 2>&1 &&
+         imgcat --height 20 "$logo" 2>/dev/null; then
+        :
+    else
+        slogo
+    fi
+    sleep 2
+    clear
+}
+
+_s3_logo_margin(){
+    local rows=$1 cols=$2 n side x y i j px ansi='' cell
+    side=$3
+    (( cols >= side + 55 )) || return 0
+    (( rows >= 15 && side >= 7 )) || return 0
+    local image="$workdir/speedy_s3.png" width=$side lines top payload
+    (( width > (rows-6)*2 )) && width=$(( (rows-6)*2 ))
+    lines=$((width/2))
+    top=$(( (rows-lines)/2+1 ))
+    if [[ -z ${TMUX:-}${STY:-} && -r $image ]]; then
+        local pos
+        printf -v pos '\e[%d;%dH' "$top" "$(( (side-width)/2+1 ))"
+        if [[ -n ${KITTY_WINDOW_ID:-} || ${TERM:-} == xterm-kitty || ${TERM_PROGRAM:-} == iTerm.app ]]; then
+            if payload=$(base64 -w0 -- "$image" 2>/dev/null); then
+                if [[ ${TERM_PROGRAM:-} == iTerm.app ]]; then
+                    printf '\e7%s\e]1337;File=inline=1;width=%d;height=%d;preserveAspectRatio=1:%s\a\e8' "$pos" "$width" "$lines" "$payload"
+                else
+                    local part head="a=T,f=100,q=2,C=1,c=$width,r=$lines,"
+                    printf '\e7%s' "$pos"
+                    while IFS= read -r -N 4096 part; do
+                        printf '\e_G%sm=1;%s\e\\' "$head" "$part"
+                        head=''
+                    done < <(printf '%s' "$payload" | head -c -1)
+                    printf '\e_G%sm=0;%s\e\\\e8' "$head" "$part${payload: -1}"
+                fi
+                return 0
+            fi
+        elif (( ${_s3_graphics:-0} )); then
+            local _s3_extent
+            _s3_logo_extent "$rows" "$side"
+            if [[ ${_s3_sixel_size:-0} != "$_s3_extent" ]]; then
+                _s3_logo_start margin "$rows" "$side"
+            fi
+            if [[ -n ${_s3_sixel:-} ]]; then
+                printf -v pos '\e[%d;%dH' "$(( (rows-_s3_extent/_s3_ch)/2+1 ))" "$(( (side-_s3_extent/_s3_cw)/2+1 ))"
+                printf '\e7%s\eP0;1;0q%s\e\\\e8' "$pos" "$_s3_sixel"
+                return 0
+            fi
+        fi
+    fi
+    if [[ -n ${_s3_logo_pixels[8]:-} ]]; then
+        for n in 64 56 48 44 40 36 32 28 24 20 16 12 10 8; do
+            (( n <= side && n/2+4 <= rows )) || continue
+            px=${_s3_logo_pixels[n]:-}
+            [[ -n $px ]] || continue
+            for ((y=0; y<n; y+=2)); do
+                printf -v cell '\e[%d;%dH' "$(( (rows-n/2)/2 + 1 + y/2 ))" "$(( (side-n)/2 + 1 ))"
+                ansi+=$cell
+                for ((x=0; x<n; x++)); do
+                    i=$(( (y*n+x)*8 )); j=$(( i+n*8 ))
+                    if (( 0x${px:i+6:2} < 40 && 0x${px:j+6:2} < 40 )); then
+                        cell=$'\e[C'
+                    elif (( 0x${px:i+6:2} < 40 )); then
+                        printf -v cell '\e[49;38;2;%d;%d;%dm▄' "0x${px:j+4:2}" "0x${px:j+2:2}" "0x${px:j:2}"
+                    elif (( 0x${px:j+6:2} < 40 )); then
+                        printf -v cell '\e[49;38;2;%d;%d;%dm▀' "0x${px:i+4:2}" "0x${px:i+2:2}" "0x${px:i:2}"
+                    else
+                        printf -v cell '\e[38;2;%d;%d;%d;48;2;%d;%d;%dm▀' \
+                            "0x${px:i+4:2}" "0x${px:i+2:2}" "0x${px:i:2}" \
+                            "0x${px:j+4:2}" "0x${px:j+2:2}" "0x${px:j:2}"
+                    fi
+                    ansi+=$cell
+                done
+            done
+            break
+        done
+    fi
+    if [[ -z $ansi ]]; then
+        local left=$(( (side-5)/2 + 1 )) top=$(( rows/2 ))
+        printf -v ansi '\e[%d;%dH\e[1;91m///\e[%d;%dH\e[1;96mS3\e[%d;%dH\e[1;97mOSCam' \
+            "$top" "$left" "$((top+1))" "$left" "$((top+2))" "$left"
+    fi
+    printf '\e7%s\e[0m\e8' "$ansi"
+}
+
+# Reserve a left strip for the logo and keep two rows for the backtitle.
+_s3_view_size(){
+    # Pipelined log windows have no terminal on stdin. Query the display.
+    local tty_size=''
+    if [[ -t 2 ]]; then
+        tty_size=$(stty size <&2 2>/dev/null)
+    elif [[ -t 1 ]]; then
+        { tty_size=$(stty size <&3 2>/dev/null); } 3>&1
+    fi
+    if [[ $tty_size =~ ^([1-9][0-9]*)[[:space:]]+([1-9][0-9]*)$ ]]; then
+        view_rows=${BASH_REMATCH[1]}
+        view_cols=${BASH_REMATCH[2]}
+    else
+        view_cols=$(tput cols 2>/dev/null) || view_cols=80
+        view_rows=$(tput lines 2>/dev/null) || view_rows=24
+    fi
+    view_left=$(( (view_cols - 60) / 2 ))
+    (( view_left > 66 )) && view_left=66
+    (( view_left > view_cols - 70 )) && view_left=$((view_cols - 70))
+    (( view_left < 0 )) && view_left=0
+    view_width=$((view_cols - view_left))
+    view_height=$((view_rows - 3))
+}
+
+# ncurses cannot see the logo. Prevent full-width scroll regions and
+# inserted/deleted lines in this dialog only. Keep keys and colors intact.
+_s3_fixed_margin(){
+    local raw data offset i bytes
+    raw=$(infocmp -x -0 -Q1 2>/dev/null) || return 1
+    data=${raw##*hex:}
+    [[ $data =~ ^(1[Aa]01|1[Ee]02)[[:xdigit:]]{20,}$ ]] || return 1
+    # Compiled terminfo: six little-endian shorts, names, flags, padding,
+    # numbers (16 or 32 bits), then the standard string offset table.
+    local -a header=()
+    for ((i=0;i<24;i+=4)); do
+        header+=("$((16#${data:i+2:2}${data:i:2}))")
+    done
+    bytes=2
+    (( header[0] == 542 )) && bytes=4
+    offset=$(( ((13+header[1]+header[2])/2*2 + bytes*header[3])*2 ))
+    (( offset+4*header[4] <= ${#data} )) || return 1
+    # csr, dl1, il1, dl, indn, il, rin, ind, ri
+    for i in 3 22 53 106 109 110 113 129 130; do
+        (( i < header[4] )) || continue
+        data=${data:0:offset+4*i}FFFF${data:offset+4*i+4}
+    done
+    printf 'hex:%s' "$data"
+}
+
+_s3_logo_menu(){
+    local view_cols view_rows view_left view_width view_height
+    local body linecount desired
+    local kind='' step=2 help=0 pos=0 arg n height width top left status painter='' owner=$BASHPID
+    local -a args=("$@") flags=()
+    _s3_view_size
+    for arg in "$@"; do
+        case "$arg" in
+            --item-help) help=1 ;;
+            --menu|--checklist|--radiolist|--form|--progressbox|--textbox|--infobox|--msgbox|--inputbox|--yesno|--gauge)
+                kind=$arg
+                break ;;
+        esac
+        ((pos+=1))
+    done
+    if [[ -z $kind ]] || (( view_cols < 60 || view_rows < 18 )); then
+        "$_s3_dialog_bin" "$@"
+        return $?
+    fi
+
+    width=$view_width
+    height=$view_height
+    left=$view_left
+    # The progress box has no text argument. All other widgets have one.
+    ((pos+=2))
+    local logview=0
+    case $kind in
+        --progressbox|--textbox|--gauge) logview=1 ;;
+        --msgbox) [[ ${args[pos+1]} == 70 ]] && logview=1 ;;
+    esac
+    if (( logview )); then
+        # Reserve a compact picture strip and use the rest for log columns.
+        (( left > view_cols/6 )) && left=$((view_cols/6))
+        (( left > 24 )) && left=24
+        width=$((view_cols-left))
+        if [[ " $* " != *' --backtitle '* ]]; then
+            view_height=$((view_rows-1))
+            height=$view_height
+        fi
+    fi
+    case $kind in
+        --menu|--checklist|--radiolist)
+            [[ $kind == --menu ]] || step=3
+            ((step+=help))
+            n=$(( ($# - pos - 3) / step ))
+            if (( n > 0 )); then
+                args[pos+2]=$n
+                body=${args[pos-1]}
+                body=${body//\\n/$'\n'}
+                # Six frame/button rows plus the visible prompt and choices.
+                local line rest limit=$((width-6))
+                body=${body//\\Z[0-9bBrRuUn]/}
+                while [[ $body == *$'\n' ]]; do body=${body%$'\n'}; done
+                linecount=0
+                while [[ -n $body ]]; do
+                    line=${body%%$'\n'*}
+                    if [[ $line == "$body" ]]; then body=''; else body=${body#*$'\n'}; fi
+                    ((linecount+=1))
+                    while (( ${#line} > limit )); do
+                        rest=${line:0:limit}
+                        [[ $rest == *' '* ]] && rest=${rest% *}
+                        line=${line:${#rest}}
+                        line=${line# }
+                        ((linecount+=1))
+                    done
+                done
+                (( linecount )) || linecount=1
+                desired=$((6 + n + linecount))
+                (( desired < height )) && height=$desired
+                flags+=(--scrollbar)
+            fi
+            ;;
+        --textbox) flags+=(--scrollbar) ;;
+        --progressbox) ((pos-=1)) ;;
+        --form) height=$(( 8 + args[pos+2] )) ;;
+        *)
+            height=${args[pos]}
+            if (( height == 0 )); then height=10; fi
+            (( height < 7 )) && height=7
+            (( view_rows >= 32 )) && ((height+=2))
+            ;;
+    esac
+    if (( logview )); then height=$view_height; fi
+    (( height > view_height )) && height=$view_height
+    top=$(( (view_rows-height+1)/2 ))
+    if (( logview )); then
+        # Let dialog recalculate the available space on each SIGWINCH.
+        args[pos]=-1
+        args[pos+1]=-1
+    else
+        args[pos]=$height
+        args[pos+1]=$width
+    fi
+
+    # The STAPI radiolist swaps stdout and stderr. Never write into its result.
+    if [[ -z ${_s3_logo_ready:-} && -n ${workdir:-} && ( -t 2 || -t 1 ) ]]; then
+        _s3_logo_start margin
+    fi
+    local fd=2
+    [[ -t 2 ]] || fd=1
+    if [[ -t $fd && ${TERM:-dumb} != dumb ]] && (( left >= 7 )); then
+        (
+            # Keep SIGWINCH local to the painter. Even a round trip to
+            # the same geometry invalidates the image drawn by the terminal.
+            generation=0
+            painted=-1
+            previous=''
+            trap 'generation=$((generation + 1))' WINCH
+            while kill -0 "$owner" 2>/dev/null; do
+                pending=$generation
+                size=$(stty size <&3) || { sleep 0.1; continue; }
+                if [[ $size != "$previous" || $pending != "$painted" ]]; then
+                    # dialog may clear the screen again on its next input
+                    # timeout (about 500 ms). Coalesce resize bursts first.
+                    if (( painted < 0 && pending == 0 )); then
+                        sleep 0.10
+                    else
+                        sleep 0.65
+                    fi
+                    [[ $size == "$(stty size <&3)" && $pending == "$generation" ]] || continue
+                    IFS=' ' read -r rows cols <<< "$size"
+                    _s3_logo_margin "$rows" "$cols" "$left"
+                    previous=$size
+                    painted=$pending
+                fi
+                sleep 0.20
+            done
+        ) 3>&"$fd" >&"$fd" 2>/dev/null &
+        painter=$!
+    fi
+    if [[ -n $painter && ( $kind == --progressbox || $kind == --textbox ) ]]; then
+        local fixed_margin
+        if fixed_margin=$(_s3_fixed_margin); then
+            local -x TERMINFO="$fixed_margin"
+        fi
+    fi
+    local formatter="${sdir:-$workdir/support}/s3-log-view.py"
+    local -a draw=("$_s3_dialog_bin" --begin "$top" "$left" "${flags[@]}" "${args[@]}")
+    if [[ ( $kind == --progressbox || $kind == --textbox ) && -x $_s3_dialog_bin && -r $formatter ]] && command -v python3 >/dev/null; then
+        if [[ $kind == --progressbox ]]; then
+            "${draw[@]}" < <(python3 -IBu "$formatter" "$((width-6))" "$left")
+        else
+            python3 -IB "$formatter" "$((width-6))" "${draw[@]}"
+        fi
+    else
+        "${draw[@]}"
+    fi
+    status=$?
+    if [[ -n $painter ]]; then
+        kill "$painter" 2>/dev/null || :
+        wait "$painter" 2>/dev/null || :
+        if [[ $kind == --infobox ]]; then
+            _s3_logo_margin "$view_rows" "$view_cols" "$left" >&"$fd"
+        fi
+    fi
+    return "$status"
+}

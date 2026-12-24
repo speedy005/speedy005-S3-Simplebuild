@@ -1,0 +1,14 @@
+﻿s3_speedy005 – Kumulatives Menü- und Logo-Update
+Direkt in das bestehende Projekt entpacken.
+
+s3 – Startanzeige bei ./s3 menu.
+speedy_s3.png – Unverändertes Originalbild im Projektstamm.
+support/functions/_logos – ASCII-Logos, Menühöhen nach Eintragszahl und umgebrochenem Text, Scrollbalken, Sixel-Erkennung mit Abfrage der Zellgröße und erneute Skalierung bei Größenwechseln. Neuzeichnung des Logos nach SIGWINCH. Dynamische Build-, Patch-, Download- und Logfenster mit Platz für das Logo. Die laufende Ausgabe und die Logansicht verwenden eine prozesslokale Terminalbeschreibung ohne ganzzeilige Scrollbefehle, damit das Logo am linken Rand stehen bleibt.
+support/s3-log-view.py – Zeilenumbruch ausschließlich für die sichtbare Ausgabe mit vorhandenem Python 3. Gespeicherte Logs werden für den scrollbaren Textdialog im Speicher aufbereitet. Ohne Python 3 bleibt die bisherige Dialogausgabe erhalten.
+support/functions/_misc – Gemeinsame Dialogdarstellung.
+support/functions/_toolchain – Darstellung langer Toolchain-Texte und Auswahlzeilen.
+support/s3-logo.ps1 – Rahmenloses Startbild, skalierte Vorschauen mit Alpha und transparente Sixel-Ausgabe für Windows Terminal.
+support/speedynitro.dialogrc – Schwarze Schrift auf weißem Grund für aktive Schaltflächen und markierte Optionen.
+AENDERUNGEN.txt – Diese Datei.
+
+Kitty und iTerm2 erhalten das PNG direkt. Windows Terminal benötigt Sixel-Unterstützung für die höher aufgelöste Vorschau. Die Ersatzanzeige im Textmodus ist gröber. Sehr schmale Fenster lassen den Bildrand aus. Eigene Dialog-Farbeinstellungen haben weiterhin Vorrang.
