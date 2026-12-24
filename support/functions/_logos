@@ -7,7 +7,7 @@ ologo(){
     fi
     printf '%b\n' \
         "  ${red}/// ${cyan}s3_speedy005  ${red}>> ${white}OSCam Build Tool" \
-        "  ${cyan}====[ SpeedyNitro ]============${red}///${reset}"
+        "  ${cyan}----[ SpeedyNitro ]------------${red}///${reset}"
 }
 slogo(){
     printf '%b\n' \
@@ -24,7 +24,7 @@ bye(){
 };
 s3logo(){
 	printf '%b\n' \
-		"  ${r_l}/// ${C}SpeedyNitro  ${r_l}// ${w_l}S3 ${C}======================" \
+		"  ${r_l}/// ${C}SpeedyNitro  ${r_l}///  ${w_l}S3  ${C}---------------------" \
 		"  ${C}    ______   _____    ${r_l}/// ${C}s3_speedy005" \
 		"  ${C}   / ____/  /__  /    ${r_l}/// ${w_l}OSCam Build Tool" \
 		"  ${C}  /___  /    /_ <     ${r_l}>>> ${w_l}Version ${C}$(version | head -n1 | awk '{print $1}')" \
@@ -234,6 +234,38 @@ _s3_fixed_margin(){
     (( header[0] == 542 )) && bytes=4
     offset=$(( ((13+header[1]+header[2])/2*2 + bytes*header[3])*2 ))
     (( offset+4*header[4] <= ${#data} )) || return 1
+    # Only dialog's private palette changes. Never set global terminal colors.
+    if [[ ${1:-} == palette ]]; then
+        (( header[4] > 360 )) || return 1
+        local table=$((offset+4*header[4])) length=${header[5]}
+        local extra='' channel spec code idx at encoded
+        local -a rgb=('20;26;34' '255;81;93' '76;238;163' '255;205;95'
+                      '100;161;255' '203;146;255' '42;235;248' '239;246;253')
+        # Map dialog's eight colors in setaf and setab. Leave the extended
+        # capability block and every input/key mapping byte-for-byte intact.
+        for channel in 38 48; do
+            if [[ $channel == 38 ]]; then idx=359; else idx=360; fi
+            at=$((offset+4*idx))
+            [[ ${data:at:4} != FFFF ]] || return 1
+            printf -v code '%02X%02X' "$((length%256))" "$((length/256))"
+            data=${data:0:at}$code${data:at+4}
+            spec=$'\e['"$channel;2;%?"
+            for ((i=0;i<7;i++)); do
+                spec+="%p1%{${i}}%=%t${rgb[i]}%e"
+            done
+            spec+="${rgb[7]}%;m"
+            encoded=$(printf '%s' "$spec" | od -An -v -tx1 | tr -d ' \n') || return 1
+            (( ${#encoded} == 2*${#spec} )) || return 1
+            extra+=${encoded}00
+            ((length+=${#spec}+1))
+        done
+        if (( length % 2 != header[5] % 2 )); then extra+=00; ((length+=1)); fi
+        (( length < 32768 )) || return 1
+        printf -v code '%02X%02X' "$((length%256))" "$((length/256))"
+        at=$((table+2*header[5]))
+        printf 'hex:%s' "${data:0:20}$code${data:24:at-24}$extra${data:at}"
+        return 0
+    fi
     # csr, dl1, il1, dl, indn, il, rin, ind, ri
     for i in 3 22 53 106 109 110 113 129 130; do
         (( i < header[4] )) || continue
@@ -257,6 +289,10 @@ _s3_logo_menu(){
         esac
         ((pos+=1))
     done
+    # Scope the RGB colors to the bundled theme on true-color terminals.
+    if [[ -n ${_s3_rgb_theme:-} && ${DIALOGRC:-} == "$sdir/speedynitro.dialogrc" ]]; then
+        local -x TERMINFO="$_s3_rgb_theme"
+    fi
     if [[ -z $kind ]] || (( view_cols < 60 || view_rows < 18 )); then
         "$_s3_dialog_bin" "$@"
         return $?
@@ -265,6 +301,19 @@ _s3_logo_menu(){
     width=$view_width
     height=$view_height
     left=$view_left
+    # Inset title badges without sacrificing space for dynamic titles.
+    local j caption
+    for ((j=0; j<pos; j++)); do
+        if [[ ${args[j]} == --title ]]; then
+            caption=${args[j+1]}
+            caption=${caption# }
+            caption=${caption% }
+            if (( ${#caption} + 12 <= width )); then
+                args[j+1]="  //  $caption  "
+            fi
+            break
+        fi
+    done
     # The progress box has no text argument. All other widgets have one.
     ((pos+=2))
     local logview=0
