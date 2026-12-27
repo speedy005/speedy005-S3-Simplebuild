@@ -21,7 +21,7 @@ _set_dialog_types(){
 	rl_="--radiolist"
 	bt_="--backtitle"
 	pb_="--progressbox"
-	title_="/// SpeedyNitro   /   S3  $(version | tr '\n' ' ')"
+	title_="/// SpeedyNitro  /  S3 $(version | head -n1)"
 	title_="${title_%% by *}"
     _s3_rgb_theme=''
     if [[ $_s3_dialogrc == "$sdir/speedynitro.dialogrc" &&
@@ -322,19 +322,43 @@ _s3_create_emu_patch(){
 }
 
 _select_menu(){
-	revision_="$($(USEGIT) && printf "$(COMMIT)" || printf "r$(REVISION)")"
-	_menutext="OSCam Build Tool   //   S3 Simplebuild  $(version | head -n1 | awk '{print $1}')\n REV  $(REVISION)$($(USEGIT) && printf "   /   $(COMMIT)   /   $(BRANCH)" || printf " on $(BRANCH)")"
+	local view_cols view_rows view_width view_height view_left key revision_ branch_name
+	_s3_view_size
+	revision_="$(REVISION)"
+	branch_name="$(BRANCH)"
+	local limit=$((view_width - 8))
+	(( limit > 80 )) && limit=80
+	(( limit < 2 )) && limit=2
+	if (( ${#branch_name} > limit )); then
+		branch_name="${branch_name:0:limit-1}…"
+	fi
+	local _menutext="OSCam r$revision_"
+	if $(USEGIT); then
+		_menutext+=" · $(COMMIT)"
+	fi
+	if [[ -n $branch_name ]]; then
+		if (( view_rows < 20 && ${#branch_name} + ${#_menutext} + 3 <= limit )); then
+			_menutext+=" / $branch_name"
+		else
+			_menutext+="\n$branch_name"
+		fi
+	fi
 	local -A pt=()
 	local patch_lang
 	_s3_patch_texts
-	menu_options=( "Continue" "${pt[continue]} $revision_" "CHANGE" "${pt[change]}" )
+	if (( view_cols < 60 )); then
+		for key in continue change classic compare spatch settings language update exit; do
+			pt[$key]=${pt[short_$key]}
+		done
+	fi
+	menu_options=( "Continue" "${pt[continue]}" "CHANGE" "${pt[change]}" )
 	if declare -F _speedy005_is_repo >/dev/null 2>&1 && _speedy005_is_repo; then
 		menu_options+=( "CLASSIC" "${pt[classic]}" "COMPARE" "${pt[compare]}" "SPATCH" "${pt[spatch]}" )
 	fi
 	menu_options+=( "CEDIT" "${pt[settings]}" "LANG" "${pt[language]}"
 		"TCUPDATE" "${pt[update]}" "EXIT" "${pt[exit]}" )
 	smenu=$(
-	DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" "$nc_" --ok-label "${pt[ok]}" --title " ${pt[menu]}$(REPOIDENT) " --menu "\n $_menutext" 15 55 8 "${menu_options[@]}")
+	_s3_main_dialog=1 DIALOGRC="${DIALOGRC:-$_s3_dialogrc}" "$gui" "$st_" "$bt_" "$title_" "$nc_" --ok-label "${pt[ok]}" --title " ${pt[menu]}$(REPOIDENT) " --menu "$_menutext" 15 55 8 "${menu_options[@]}")
 	[ $? = 255 ] && _select_menu
 
 	case $smenu in

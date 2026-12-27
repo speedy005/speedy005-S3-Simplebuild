@@ -213,6 +213,8 @@ _s3_view_size(){
     (( view_left > 66 )) && view_left=66
     (( view_left > view_cols - 70 )) && view_left=$((view_cols - 70))
     (( view_left < 0 )) && view_left=0
+    # A narrow strip cannot show the logo. Give those columns back to the text.
+    (( view_left < 7 || view_rows < 18 )) && view_left=0
     view_width=$((view_cols - view_left))
     view_height=$((view_rows - 3))
 }
@@ -295,7 +297,7 @@ _s3_logo_menu(){
     if [[ -n ${_s3_rgb_theme:-} && ${DIALOGRC:-} == "$sdir/speedynitro.dialogrc" ]]; then
         local -x TERMINFO="$_s3_rgb_theme"
     fi
-    if [[ -z $kind ]] || (( view_cols < 60 || view_rows < 18 )); then
+    if [[ -z $kind ]] || (( view_cols < 40 || view_rows < 14 )); then
         "$_s3_dialog_bin" "$@"
         return $?
     fi
@@ -303,6 +305,12 @@ _s3_logo_menu(){
     width=$view_width
     height=$view_height
     left=$view_left
+    # Keep short prompts within reading distance on wide terminals.
+    if (( width > 88 )) && [[ $kind == --inputbox || $kind == --yesno ||
+            ( $kind == --menu && ${_s3_main_dialog:-0} == 1 ) ]]; then
+        left=$((left + (width-88)/2))
+        width=88
+    fi
     # Inset title badges without sacrificing space for dynamic titles.
     local j caption
     for ((j=0; j<pos; j++)); do
@@ -339,7 +347,6 @@ _s3_logo_menu(){
             ((step+=help))
             n=$(( ($# - pos - 3) / step ))
             if (( n > 0 )); then
-                args[pos+2]=$n
                 body=${args[pos-1]}
                 body=${body//\\n/$'\n'}
                 # Six frame/button rows plus the visible prompt and choices.
@@ -360,7 +367,12 @@ _s3_logo_menu(){
                     done
                 done
                 (( linecount )) || linecount=1
-                desired=$((6 + n + linecount))
+                # Limit the viewport, not the choices. dialog scrolls the remaining rows.
+                local visible=$((height - linecount - 6))
+                (( visible < 1 )) && visible=1
+                (( visible > n )) && visible=$n
+                args[pos+2]=$visible
+                desired=$((6 + visible + linecount))
                 (( desired < height )) && height=$desired
                 flags+=(--scrollbar)
             fi
@@ -371,6 +383,17 @@ _s3_logo_menu(){
         *)
             height=${args[pos]}
             if (( height == 0 )); then height=10; fi
+            if [[ $kind == --inputbox || $kind == --yesno ]]; then
+                local text=${args[pos-1]} part minimum=7
+                text=${text//\\n/$'\n'}
+                while [[ -n $text ]]; do
+                    part=${text%%$'\n'*}
+                    (( minimum += 1 + ${#part} / (width - 8) ))
+                    [[ $part == "$text" ]] && break
+                    text=${text#*$'\n'}
+                done
+                (( height < minimum )) && height=$minimum
+            fi
             (( height < 7 )) && height=7
             (( view_rows >= 32 )) && ((height+=2))
             ;;
@@ -378,6 +401,7 @@ _s3_logo_menu(){
     if (( logview )); then height=$view_height; fi
     (( height > view_height )) && height=$view_height
     top=$(( (view_rows-height+1)/2 ))
+    (( top < 2 )) && [[ " $* " == *' --backtitle '* ]] && top=2
     if (( logview )); then
         # Let dialog recalculate the available space on each SIGWINCH.
         args[pos]=-1
