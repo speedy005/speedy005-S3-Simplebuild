@@ -1,3 +1,24 @@
+S3_Speedy005 · 2026.12.6 · 2026-12-27
+====================================
+
+Interface and readability
+- SpeedyNitro now emphasizes titles, selected rows and active buttons. Keyboard
+  shortcuts and scroll arrows use yellow on the existing dark background.
+- The main menu shows the revision and branch once. Short labels in all ten
+  languages keep menu actions visible in narrow terminals.
+- Menu lists adapt to the available rows and scroll without removing choices.
+  Short windows reclaim the logo margin. Wide windows limit the line length
+  of the main menu, input prompts and confirmation dialogs.
+- Input and confirmation dialogs allow more space for translated prompts.
+  Progress and report text wraps at spaces and respects Unicode cell widths.
+  The original logs and personal terminal font settings remain unchanged.
+
+Installation
+- Apply this update to 2026.12.5. The launcher, fallback version and README
+  now identify 2026.12.6. Patch logic and the updater are unchanged.
+
+Previous release
+----------------
 S3_Speedy005 · 2026.12.5 · 2026-12-27
 ====================================
 

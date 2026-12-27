@@ -1,6 +1,6 @@
 ![S3 Simplebuild](speedy_s3_banner_01.png)
 
-# S3_Speedy005 · 2026.12.5
+# S3_Speedy005 · 2026.12.6
 
 Build OSCam for your own machine or a cross-compilation target. The SpeedyNitro terminal menu brings together source selection, patch creation, toolchains and build profiles.
 
@@ -8,18 +8,22 @@ Build OSCam for your own machine or a cross-compilation target. The SpeedyNitro 
 
 ## Quick start
 
-| Package | When to use it |
-| --- | --- |
-| `S3-Simplebuild-2026.12.5-FULL.zip` | Extract into a new, empty directory. |
-| `S3-Simplebuild-2026.12.5-UPDATE.zip` | Back up your 2026.12.4 installation, then extract over the directory containing `s3`. Review local changes before replacing files. |
-
-Both archives start at the project root. If you have customized `support/profiles/upload.example.ssh`, save your settings separately first. The distributed example has blank login, password and host fields.
-
-From the directory containing the downloaded files, verify both archives with the supplied checksum file.
+This release updates **2026.12.5**. Start from that installation or extract the 2026.12.5 FULL archive into an empty directory first. Back up your local files, then verify the update in your download directory.
 
 ```bash
-sha256sum -c S3-Simplebuild-2026.12.5-SHA256SUMS.txt
+sha256sum -c S3-Simplebuild-2026.12.6-SHA256SUMS.txt
 ```
+
+Extract `S3-Simplebuild-2026.12.6-UPDATE.zip` directly into the directory containing `s3`. Review any local edits before replacing files. The archive has no enclosing folder.
+
+### Reading the interface
+
+SpeedyNitro uses the font and zoom level of your terminal. Use a monospaced font with UTF-8 support. For a larger display, increase the terminal zoom. The number of visible rows and columns will decrease accordingly.
+
+- **80 × 24 or larger** is recommended. The main menu and short prompts have a maximum width of 88 columns on wide screens.
+- **40 × 14 or larger** supports the compact main menu. Below 60 columns, shorter labels keep the action codes visible. Use the arrow keys to reach additional rows.
+- Bold titles and selection highlights distinguish the active row. Yellow hotkeys and scroll arrows remain visible on the dark background.
+- Patch reports wrap at spaces when possible. Long paths and hashes continue on the next line. Wrapping affects the display only.
 
 Use a Linux terminal with Bash, including Ubuntu on WSL. Run the following in the extracted project directory. Make the launcher executable if your extractor did not preserve permissions.
 
