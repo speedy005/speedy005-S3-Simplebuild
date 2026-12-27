@@ -59,3 +59,12 @@ settings|Konfiguration bearbeiten|Edit configuration|Редактиране на
 language|Sprache auswählen|Select language|Избор на език|Seleccionar idioma|Choisir la langue|Seleziona lingua|Taal kiezen|Wybierz język|Selecionar idioma|Dil seç
 update|Toolchains aktualisieren|Update toolchains|Обнови инструментите|Actualizar herramientas|Mettre à jour les outils|Aggiorna toolchain|Toolchains bijwerken|Aktualizuj narzędzia|Atualizar ferramentas|Araç zincirlerini güncelle
 exit|Simplebuild beenden|Exit Simplebuild|Изход от Simplebuild|Salir de Simplebuild|Quitter Simplebuild|Esci da Simplebuild|Simplebuild afsluiten|Zamknij Simplebuild|Sair do Simplebuild|Simplebuild’den çık
+short_classic|Klassischer Patch|Classic patch|Класическа кръпка|Parche clásico|Patch classique|Patch classica|Klassieke patch|Łatka klasyczna|Patch clássico|Klasik yama
+short_compare|GitHub-Vergleich|GitHub comparison|Сравнение в GitHub|Comparar en GitHub|Comparaison GitHub|Confronto GitHub|GitHub-vergelijking|Porównanie GitHub|Comparar no GitHub|GitHub kıyaslaması
+short_spatch|Metadaten|Metadata|Метаданни|Metadatos|Métadonnées|Metadati|Metagegevens|Metadane|Metadados|Üst veriler
+short_continue|Fortfahren|Continue|Продължи|Continuar|Continuer|Continua|Doorgaan|Kontynuuj|Continuar|Devam et
+short_change|Revision wechseln|Switch revision|Смяна на ревизия|Cambiar revisión|Changer de révision|Cambia revisione|Revisie wisselen|Zmień rewizję|Mudar revisão|Sürümü değiştir
+short_settings|Einstellungen|Settings|Настройки|Ajustes|Paramètres|Impostazioni|Instellingen|Ustawienia|Definições|Ayarlar
+short_language|Sprache|Language|Език|Idioma|Langue|Lingua|Taal|Język|Idioma|Dil
+short_update|Toolchain-Update|Update toolchains|Обнови инструменти|Actualizar herramientas|MàJ des outils|Aggiorna toolchain|Tools bijwerken|Aktualizuj zestawy|Atualizar ferramentas|Araçları güncelle
+short_exit|Beenden|Exit|Изход|Salir|Quitter|Esci|Afsluiten|Zakończ|Sair|Çıkış

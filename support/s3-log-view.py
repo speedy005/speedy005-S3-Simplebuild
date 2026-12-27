@@ -11,17 +11,23 @@ def wrap(raw):
     if len(raw) <= width and b'\t' not in raw and raw.isascii():
         return raw
     text = raw.decode('utf-8', 'surrogateescape').expandtabs(8)
-    if text.isascii():
-        return '\n'.join(text[i:i+width] for i in range(0, len(text), width)).encode()
+    # Break prose at spaces. Split uninterrupted paths and hashes by cell width.
     pieces = []
-    start = used = 0
+    start = used = boundary = prior = 0
     for i, char in enumerate(text):
         cells = 0 if unicodedata.combining(char) else 1 + (unicodedata.east_asian_width(char) in 'WF')
         if used + cells > width:
-            pieces.append(text[start:i])
-            start = i
-            used = 0
+            if boundary > start:
+                pieces.append(text[start:boundary])
+                start = boundary
+                used -= prior
+            if used + cells > width:
+                pieces.append(text[start:i])
+                start = i
+                used = 0
         used += cells
+        if char == ' ':
+            boundary, prior = i + 1, used
     pieces.append(text[start:])
     return '\n'.join(pieces).encode('utf-8', 'surrogateescape')
 
