@@ -1,6 +1,6 @@
 ![S3 Simplebuild](speedy_s3_banner_01.png)
 
-# S3_Speedy005 · 2026.12.6
+# S3_Speedy005 · 2026.12.7
 
 Build OSCam for your own machine or a cross-compilation target. The SpeedyNitro terminal menu brings together source selection, patch creation, toolchains and build profiles.
 
@@ -8,13 +8,34 @@ Build OSCam for your own machine or a cross-compilation target. The SpeedyNitro 
 
 ## Quick start
 
-This release updates **2026.12.5**. Start from that installation or extract the 2026.12.5 FULL archive into an empty directory first. Back up your local files, then verify the update in your download directory.
+### Install 2026.12.7
+
+Download the checksum list and both ZIPs from a trusted source. Check the SHA-256 values before extracting or running any code. The checksum list detects changed files. It does not authenticate its own origin.
 
 ```bash
-sha256sum -c S3-Simplebuild-2026.12.6-SHA256SUMS.txt
+sha256sum -c S3-Simplebuild-2026.12.7-SHA256SUMS.txt
 ```
 
-Extract `S3-Simplebuild-2026.12.6-UPDATE.zip` directly into the directory containing `s3`. Review any local edits before replacing files. The archive has no enclosing folder.
+**New installation** — Extract `S3-Simplebuild-2026.12.7-FULL.zip` into an empty folder. Both archives start at the project root.
+
+**Upgrade from 2026.12.4, 2026.12.5 or 2026.12.6** — Stop S3 and back up your installation. Extract `S3-Simplebuild-2026.12.7-UPDATE.zip` into a separate empty directory outside your existing S3 installation. Run the new installer there. Replace the example path with the directory containing your existing `s3` launcher.
+
+```bash
+python3 -IBu support/s3-update.py --install-to "/path/to/existing/s3_speedy005"
+```
+
+Do not unpack the update directly over your files. Doing so bypasses the opportunity to check and back up the old files before replacement. The installer uses the pinned 2026.12.6 Git snapshot plus the verified update files. It fetches the public history if the base is absent from the S3 cache. It never pushes to GitHub. Under WSL use a path such as `/mnt/c/Users/NAME/Downloads/s3_speedy005`.
+
+### Git updates and previously installed ZIPs
+
+Run `./s3 update_me` from the installation directory for published versions. The updater verifies the Git ancestry, the exact version file and the contents of all managed files. A version number by itself is insufficient. A verified ZIP installation can be recognized even when the last installed Git reference is older. For the early 2026.12.4 checkout, the two later banner images may be absent after a manual 2026.12.5 or 2026.12.6 update.
+
+A local ZIP install leaves the installed Git reference in place. If GitHub is behind your ZIP, the updater refuses to downgrade. Once the matching complete release is in the Git history, the updater can reconcile the reference after checking the files. There is no need to change VERSION or edit Git references by hand.
+
+- Local configuration, source selection, profiles, patches, toolchain settings and user files are preserved. Missing or edited managed program files stop the update. Keep local code changes separately and review any conflict before retrying.
+- The updater stores originals, checksums and a transaction record under `support/logs/update_backup_*`. It verifies the staged files, checks the installed files again and advances the Git reference last.
+- On interruption, rerun the same verified installer or updater. If a changed file or a damaged backup prevents safe recovery, keep the backup and pending record for inspection. Do not overwrite the affected files.
+- For maintainers, 2026.12.7 introduces `support/s3-release.sha256`. Prepare future versions in a clean release checkout with all intended files tracked. The existing `--prepare-release` command now generates the digest list together with VERSION. Include both files in the release commit. The list covers all distributed files except itself.
 
 ### Reading the interface
 
@@ -74,7 +95,7 @@ For additional software integrations, see [support/software](support/software), 
 
 ## Languages
 
-Choose **LANG** to switch languages. The main menu and patch creation tools support Bulgarian, Dutch, English, French, German, Italian, Polish, Portuguese, Spanish and Turkish. The menu order stays the same across languages.
+Choose **LANG** to switch languages. The main menu, patch creation tools and updater messages support Bulgarian, Dutch, English, French, German, Italian, Polish, Portuguese, Spanish and Turkish. The menu order stays the same across languages.
 
 ## Credits and license
 

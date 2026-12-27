@@ -1,3 +1,23 @@
+S3_Speedy005 · 2026.12.7 · 2026-12-27
+====================================
+
+Git and ZIP updates
+- Recognize complete manual ZIP installations by matching managed file contents
+  and VERSION to verified Git history. Pin the completed 2026.12.4–6 snapshots
+  to distinguish them from partial uploads using the same version number.
+- Add a cumulative installer for 2026.12.4, 2026.12.5 and 2026.12.6. Run it
+  from a separate verified directory with --install-to. A ZIP never invents
+  an installed Git commit.
+- Verify later release trees using support/s3-release.sha256. Reject incomplete
+  history, downgrades, unknown versions and changes to managed files.
+- Preserve local settings, profiles, patches, toolchain configuration and extra
+  user files. Check original backups and installed bytes before committing.
+  Interrupted transactions retain a recovery journal until verified.
+- Translate updater progress and diagnostics into all ten S3 languages.
+  The SpeedyNitro interface and patch generation methods remain unchanged.
+
+Previous release
+----------------
 S3_Speedy005 · 2026.12.6 · 2026-12-27
 ====================================
 

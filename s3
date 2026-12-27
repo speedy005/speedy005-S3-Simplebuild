@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Simplebuild3 - main launcher
-# Version: 2026.12.6
+# Version: 2026.12.7
 #
 # Developer:
 #   Gorgone, speedy005
@@ -14,7 +14,7 @@
 
 # ZIP fallback. A valid VERSION file takes precedence below.
 SIMPLEVERSION="2026.12"
-VERSIONCOUNTER="6"
+VERSIONCOUNTER="7"
 
 DEVELOPER="Gorgone, speedy005"
 
