@@ -1,182 +1,79 @@
-![s3_releases – Simple S3 Build System](speedy_s3_banner_01.png)
+![S3 Simplebuild](speedy_s3_banner_01.png)
 
-# 🚀 s3_releases
+# S3_Speedy005 · 2026.12.5
 
-**Simple S3 Build System · Native Builds · Cross-Compilation**
+Build OSCam for your own machine or a cross-compilation target. The SpeedyNitro terminal menu brings together source selection, patch creation, toolchains and build profiles.
 
-Ein schlankes Build-System für die **Simple Console Cam** mit Toolchains, Updates und Patches.
+[Quick start](#quick-start) · [Patch creation](#patch-creation) · [Commands](#commands) · [Release history](AENDERUNGEN.txt) · [License](LICENSE)
 
-A lightweight build system for the **Simple Console Cam**, including toolchain management, updates, patches and cross-compilation of additional software.
+## Quick start
 
-[🇩🇪 Deutsch](#deutsch) · [🇬🇧 English](#english)
+| Package | When to use it |
+| --- | --- |
+| `S3-Simplebuild-2026.12.5-FULL.zip` | Extract into a new, empty directory. |
+| `S3-Simplebuild-2026.12.5-UPDATE.zip` | Back up your 2026.12.4 installation, then extract over the directory containing `s3`. Review local changes before replacing files. |
 
----
+Both archives start at the project root. If you have customized `support/profiles/upload.example.ssh`, save your settings separately first. The distributed example has blank login, password and host fields.
 
-# Deutsch
-
-## 📖 Über das Projekt
-
-`s3_releases` stellt Werkzeuge und Skripte zur Einrichtung, Aktualisierung und Verwaltung der Entwicklungsumgebung für die Simple Console Cam bereit. Neben nativen Builds unterstützt es die Cross-Compilation weiterer Software. Beispiele und Dokumentation befinden sich unter `support/software`.
-
-## ✨ Features
-
-- Build-Umgebung einrichten und verwalten
-- Automatische Updates der Build-Skripte
-- Toolchains verwalten und aktualisieren
-- Zusätzliche Patches integrieren
-- Native Builds und Cross-Compilation eigener Software
-- Dokumentierte Beispiele zur Softwareintegration
-
-## 🚀 Installation & Setup
-
-### 1. Repository klonen
+From the directory containing the downloaded files, verify both archives with the supplied checksum file.
 
 ```bash
-git clone https://github.com/speedy005/speedy005-S3-Simplebuild
-cd speedy005-S3-Simplebuild
+sha256sum -c S3-Simplebuild-2026.12.5-SHA256SUMS.txt
 ```
 
-### 2. Build-Umgebung vorbereiten
-
-Befehle der Reihe nach ausführen:
+Use a Linux terminal with Bash, including Ubuntu on WSL. Run the following in the extracted project directory. Make the launcher executable if your extractor did not preserve permissions.
 
 ```bash
+chmod +x s3
+./s3 version
+./s3 syscheck
 ./s3 checkout
-./s3 native
-./s3 update_me
-./s3 repopatch
-./s3 tcupdate --reset
 ./s3 menu
 ```
 
-| Befehl | Beschreibung |
-|---|---|
-| `./s3 checkout` | Repository und Komponenten vorbereiten |
-| `./s3 native` | Native Build-Umgebung einrichten |
-| `./s3 update_me` | Build-System aktualisieren |
-| `./s3 repopatch` | Repository-Patches verarbeiten |
-| `./s3 tcupdate --reset` | Toolchain aktualisieren bzw. zurücksetzen |
-| `./s3 menu` | Konfigurationsmenü öffnen |
+The version command works before build dependencies are installed. Review the system check before installing missing tools. The menu uses `dialog`. Patch creation requires Git, Python 3 and network access to the selected public repositories.
 
-### 3. Patches hinzufügen
+## Patch creation
 
-Zusätzliche Patches, beispielsweise OSCam-EMU, in `support/patches` ablegen. Anschließend:
+The Speedy005 patch entries appear when the source in [oscamsource.url](oscamsource.url) is `https://github.com/speedy005/oscam-git` and the local checkout is named `oscam-git`. Select a method and enter the name you want in the patch header.
 
-```bash
-./s3 repopatch
-```
+| Menu item | Comparison |
+| --- | --- |
+| **CLASSIC** | Compares the local checkout’s commit with a selected GitHub EMU project and branch. Leave the commit field blank for the latest branch tip, or enter a full 40-character commit ID from that branch. |
+| **COMPARE** | Compares the current master branches of `speedy005/oscam-git` and `speedy005/oscam-emu-new`. Excludes the top-level `.github`, `.gitlab` and `emu` directories. The local base must match upstream master. |
+| **SPATCH** | Controls the existing Speedy005 metadata settings and when they are applied. |
 
-### 4. Toolchain prüfen und aktualisieren
+Both generators validate the Git diff in a separate repository, check the reconstructed tree and test whether the patch applies to the local checkout. The progress log shows the revisions, source, destination and backup status.
 
-`your_toolchainname` durch den gewünschten Toolchain-Namen ersetzen.
+**Output** · `support/patches/oscam-emu.patch`
 
-```bash
-./s3 tccheck your_toolchainname
-./s3 tcupdate your_toolchainname
-```
+Creating a patch leaves the checkout untouched. To apply it later, review the patches in that directory first. Running `./s3 repopatch` without a filter can apply multiple patch files.
 
-> Tipp: Befehle in der angegebenen Reihenfolge ausführen und bei Problemen die verfügbaren Optionen prüfen.
+### Backup and recovery
 
-## 🔧 Eigene Software cross-kompilieren
+When the output changes, S3 verifies the previous file against its SHA-256 digest before replacing it. After reading back the new output, it removes older verified automatic backups. Keep manual copies under distinct names outside the reserved `oscam-emu.patch.auto.<sha256>.bak` pattern.
 
-Das Beispiel `_vlmscd` unter `support/software` dokumentiert die Integration und Kompilierung zusätzlicher Software. Nutze es als Vorlage und passe die Build-Konfiguration an dein Zielsystem an.
+If a check fails, read the final scrollable log. Check your selected branch, the local revision and any existing patches or metadata edits before retrying. An empty comparison leaves the current output in place.
 
----
+## Commands
 
-# English
+| Command | Purpose |
+| --- | --- |
+| `./s3 menu` | Open the SpeedyNitro menu and select a revision or a build target. |
+| `./s3 native` | Start a native build. |
+| `./s3 tccheck NAME` | Inspect a toolchain. Replace `NAME` with its local name. |
+| `./s3 tcupdate NAME` | Update the selected toolchain. |
+| `./s3 update_me` | Check the configured remote for a published S3 update. |
+| `./s3 help` | Show available commands. |
 
-## 📖 About the project
+For additional software integrations, see [support/software](support/software), including the [vlmcsd example](support/software/_vlmcsd).
 
-`s3_releases` provides tools and scripts to set up, update and manage the Simple Console Cam development environment. In addition to native builds, it supports cross-compiling additional software. Examples and documentation are available in `support/software`.
+## Languages
 
-## ✨ Features
+Choose **LANG** to switch languages. The main menu and patch creation tools support Bulgarian, Dutch, English, French, German, Italian, Polish, Portuguese, Spanish and Turkish. The menu order stays the same across languages.
 
-- Build environment setup and management
-- Build script updates
-- Toolchain management and updates
-- Additional patch integration
-- Native builds and cross-compilation of custom software
-- Documented software integration examples
+## Credits and license
 
-## 🚀 Installation & Setup
+Developed by Gorgone and speedy005. In memory of Gorgone.
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/speedy005/speedy005-S3-Simplebuild
-cd speedy005-S3-Simplebuild
-```
-
-### 2. Prepare the build environment
-
-Run these commands in order:
-
-```bash
-./s3 checkout
-./s3 native
-./s3 update_me
-./s3 repopatch
-./s3 tcupdate --reset
-./s3 menu
-```
-
-| Command | Description |
-|---|---|
-| `./s3 checkout` | Prepare repository and required components |
-| `./s3 native` | Set up native build environment |
-| `./s3 update_me` | Update build system |
-| `./s3 repopatch` | Process repository patches |
-| `./s3 tcupdate --reset` | Update or reset toolchain |
-| `./s3 menu` | Open configuration menu |
-
-### 3. Add patches
-
-Place additional patches, such as OSCam-EMU, in `support/patches`. Then run:
-
-```bash
-./s3 repopatch
-```
-
-### 4. Check and update the toolchain
-
-Replace `your_toolchainname` with your desired toolchain name.
-
-```bash
-./s3 tccheck your_toolchainname
-./s3 tcupdate your_toolchainname
-```
-
-> Tip: Run commands in the specified order and check available script options if issues arise.
-
-## 🔧 Cross-compile your own software
-
-The `_vlmscd` example in `support/software` documents software integration and compilation. Use it as a template and adapt the build configuration to your target system.
-
----
-
-## 📂 Project structure
-
-```text
-s3_releases/
-├── s3
-└── support/
-    ├── patches/
-    └── software/
-        └── _vlmscd/
-```
-
-*Simplified overview; the actual repository layout may differ.*
-
-## 🤝 Contributing
-
-Suggestions, improvements, bug reports and additional software integrations are welcome. Open an issue or submit a pull request.
-
-## 📜 License
-
-Please refer to the repository for license information.
-
----
-
-**Happy Building! 🚀**
-
-*Build smart. Compile fast. Keep it simple.*
+Distributed under the [GNU General Public License, version 3](LICENSE).

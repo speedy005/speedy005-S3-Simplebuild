@@ -1,4 +1,40 @@
-﻿s3_speedy005 – 2026.12.4
+S3_Speedy005 · 2026.12.5 · 2026-12-27
+====================================
+
+Added
+- CLASSIC creates a local patch from the checked-out OSCam revision and a selected
+  GitHub EMU project and branch. An empty commit field selects the latest tip.
+  An explicit 40-character commit ID must belong to the selected branch.
+- COMPARE checks both Speedy005 master branches and excludes .github, .gitlab
+  and emu at the repository root.
+- Both methods accept a custom patch author and show progress, the selected
+  commit, paths, backup operations, results and errors in the SpeedyNitro UI.
+- Both methods independently reconstruct the target in a temporary Git repository,
+  check reverse application and test the patch against the local S3 checkout.
+- The generators stage output in support/patches and verify the previous file
+  with SHA-256. After successful replacement and readback, only the newest
+  verified automatic backup is kept. Unchanged patches skip rotation.
+
+Changed
+- The main menu groups Continue and CHANGE first, then CLASSIC, COMPARE and
+  SPATCH for the Speedy005 checkout. CEDIT, LANG and TCUPDATE follow, with EXIT last.
+- Main menu labels and patch dialogs, progress messages and errors use all ten
+  S3 languages. The final report supports scrolling. SpeedyNitro styling is retained.
+- The launcher reports the full release number in fallback help and error text.
+  The version command now works without starting the build environment.
+- The English README covers installation, package verification, patch creation,
+  recovery, commands and toolchains. SSH example connection fields are blank.
+
+Fixed
+- Corrected a Bash parameter expansion that interrupted French language loading.
+- Supplied missing French and Portuguese main menu labels.
+- Replaced stale launcher defaults and the Git commit count fallback with the
+  release version. A valid VERSION file remains authoritative. Recovery of a
+  pending update still uses the previously installed release.
+
+Previous release
+----------------
+s3_speedy005 – 2026.12.4
 Kumulatives Update für ein bestehendes S3-Projekt. Die Dateien unter Beibehaltung der Verzeichnisstruktur auf master veröffentlichen.
 
 Änderungen in 2026.12.4

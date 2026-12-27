@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Simplebuild3 - main launcher
-# Version: 2026.10
+# Version: 2026.12.5
 #
 # Developer:
 #   Gorgone, speedy005
@@ -12,13 +12,9 @@
 #   support/software/
 #
 
-SIMPLEVERSION="2026.03"
-
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    VERSIONCOUNTER="$(git rev-list --count HEAD 2>/dev/null || printf '%s_non-git' "$SIMPLEVERSION")"
-else
-    VERSIONCOUNTER="$(printf '%s' "$SIMPLEVERSION" | sed 's/\(.\)/\1+0/g' | bc 2>/dev/null || printf '%s_non-git' "$SIMPLEVERSION")"
-fi
+# ZIP fallback. A valid VERSION file takes precedence below.
+SIMPLEVERSION="2026.12"
+VERSIONCOUNTER="5"
 
 DEVELOPER="Gorgone, speedy005"
 
@@ -74,6 +70,13 @@ if [[ -f "$workdir/VERSION" ]]; then
         VERSIONCOUNTER=${BASH_REMATCH[3]}
     fi
     unset s3_release
+fi
+
+# Reporting the release must also work before the build dependencies are installed.
+if [[ ${1:-} == version ]]; then
+    source "$fdir/_misc" || exit 1
+    version
+    exit $?
 fi
 
 # Do not migrate files, normalize user URLs or initialize builds before an update.
@@ -668,7 +671,7 @@ if [[ -z "${1:-}" ]]; then
     else
         cat <<EOF
 
-Simplebuild3 ${SIMPLEVERSION}
+Simplebuild3 ${SIMPLEVERSION}.${VERSIONCOUNTER}
 
 Usage:
     ./s3 help
@@ -992,7 +995,7 @@ do
 
             cat <<EOF
 
-Simplebuild3 ${SIMPLEVERSION}
+Simplebuild3 ${SIMPLEVERSION}.${VERSIONCOUNTER}
 
 Usage:
     ./s3 menu
@@ -1262,7 +1265,7 @@ fi
 
 cat <<EOF
 
-Simplebuild3 ${SIMPLEVERSION}
+Simplebuild3 ${SIMPLEVERSION}.${VERSIONCOUNTER}
 
 Unknown command: $command
 
