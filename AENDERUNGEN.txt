@@ -1,3 +1,19 @@
+S3_Speedy005 · 2026.12.8 · 2026-12-29
+====================================
+
+SpeedyNitro readability
+- Display selected entries, shortcuts, check marks, active form fields,
+  buttons and titles in white on dark blue.
+- Preserve bright blue foregrounds in the private RGB palette.
+- Keep menu actions, logos, and toolchains unchanged.
+
+ZIP installer
+- Fix recognition of 2026.12.7 by checking the completed Git snapshot
+  and its manifest rather than stopping the history search at 2026.12.6.
+- Keep the cumulative 2026.12.6 package base and all integrity checks.
+  UPDATE supports verified installations from 2026.12.4 through 2026.12.7.
+  Use FULL for a new installation.
+
 S3_Speedy005 · 2026.12.7 · 2026-12-27
 ====================================
 

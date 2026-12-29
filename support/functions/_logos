@@ -242,10 +242,12 @@ _s3_fixed_margin(){
         local table=$((offset+4*header[4])) length=${header[5]}
         local extra='' channel spec code idx at encoded
         local -a rgb=('20;26;34' '255;81;93' '76;238;163' '255;205;95'
-                      '100;161;255' '203;146;255' '42;235;248' '239;246;253')
+                      '100;161;255' '203;146;255' '42;235;248' '255;255;255')
         # Map dialog's eight colors in setaf and setab. Leave the extended
         # capability block and every input/key mapping byte-for-byte intact.
         for channel in 38 48; do
+            # Keep blue foregrounds bright. Use navy only for blue backgrounds.
+            if [[ $channel == 48 ]]; then rgb[4]='16;51;102'; fi
             if [[ $channel == 38 ]]; then idx=359; else idx=360; fi
             at=$((offset+4*idx))
             [[ ${data:at:4} != FFFF ]] || return 1

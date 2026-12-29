@@ -137,6 +137,9 @@ ANCHORS = {
     '2026.12.5': 'a1359b9619230a4bf8052f2fe7ee4de55a8c4736',
     '2026.12.6': 'b2872b9a4d83f48268dcbd68b9531081257edad2',
 }
+# Last complete 12.7 tree after two partial uploads with the same VERSION.
+# Keep it outside ANCHORS so validate_release still requires its manifest.
+RELEASE_7 = 'ceead58f00df8bd8b744267e8ca76c593b8a6ff7'
 EARLY = '83458d9ad2a8a5188edb41cc41d17a8aed7f04d9'
 BANNERS = {'speedy_s3_banner_01.png', 'speedy_s3_banner_02.png'}
 INDEX = 'support/s3-release.sha256'
@@ -426,13 +429,15 @@ def update(package=False):
     previous = installed()
     anchor = ANCHORS['2026.12.6']
     if package:
-        # Use the known base only. Never assign an invented Git commit to a ZIP.
+        # The delta is still based on 12.6. For a 12.7 installation the
+        # history check must also reach its completed, verified snapshot.
+        local = version_of({'VERSION': read('VERSION')})
+        tip = RELEASE_7 if local == '2026.12.7' or previous == RELEASE_7 else anchor
         try:
-            git('cat-file', '-e', anchor+'^{commit}')
+            git('cat-file', '-e', tip+'^{commit}')
         except sp.CalledProcessError:
             git('fetch', '--no-tags', REMOTE, 'refs/heads/master')
-            ancestor(anchor, 'FETCH_HEAD')
-        tip = anchor
+            ancestor(tip, 'FETCH_HEAD')
     else:
         git('fetch', '--no-tags', REMOTE, 'refs/heads/master')
         tip = git('rev-parse', '--verify', 'FETCH_HEAD^{commit}').decode().strip()

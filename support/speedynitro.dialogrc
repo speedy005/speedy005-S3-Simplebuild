@@ -2,7 +2,7 @@
 use_shadow = OFF
 screen_color = (CYAN,BLACK,ON)
 dialog_color = (WHITE,BLACK,OFF)
-title_color = (BLACK,CYAN,ON)
+title_color = (WHITE,BLUE,ON)
 border_color = (CYAN,BLACK,ON)
 border2_color = border_color
 
@@ -11,19 +11,19 @@ menubox_color = dialog_color
 menubox_border_color = (CYAN,BLACK,OFF)
 menubox_border2_color = menubox_border_color
 item_color = dialog_color
-item_selected_color = (BLACK,CYAN,ON)
+item_selected_color = (WHITE,BLUE,ON)
 tag_color = (CYAN,BLACK,ON)
 tag_key_color = (YELLOW,BLACK,ON)
 tag_selected_color = item_selected_color
-tag_key_selected_color = (BLACK,WHITE,ON)
+tag_key_selected_color = item_selected_color
 check_color = (GREEN,BLACK,ON)
 check_selected_color = item_selected_color
 itemhelp_color = (WHITE,BLACK,ON)
 
 # Actions
-button_active_color = (BLACK,WHITE,ON)
+button_active_color = item_selected_color
 button_label_active_color = button_active_color
-button_key_active_color = (BLACK,CYAN,ON)
+button_key_active_color = button_active_color
 button_inactive_color = (CYAN,BLACK,ON)
 button_label_inactive_color = (WHITE,BLACK,OFF)
 button_key_inactive_color = (YELLOW,BLACK,ON)

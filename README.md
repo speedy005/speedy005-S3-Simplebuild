@@ -1,6 +1,6 @@
 ![S3 Simplebuild](speedy_s3_banner_01.png)
 
-# S3_Speedy005 · 2026.12.7
+# S3_Speedy005 · 2026.12.8
 
 Build OSCam for your own machine or a cross-compilation target. The SpeedyNitro terminal menu brings together source selection, patch creation, toolchains and build profiles.
 
@@ -8,23 +8,23 @@ Build OSCam for your own machine or a cross-compilation target. The SpeedyNitro 
 
 ## Quick start
 
-### Install 2026.12.7
+### Install 2026.12.8
 
-Download the checksum list and both ZIPs from a trusted source. Check the SHA-256 values before extracting or running any code. The checksum list detects changed files. It does not authenticate its own origin.
+Obtain the checksum list and both ZIPs from a trusted source. Check the SHA-256 values before extracting or running any code. The checksum list detects changed files. It does not authenticate its own origin.
 
 ```bash
-sha256sum -c S3-Simplebuild-2026.12.7-SHA256SUMS.txt
+sha256sum -c S3-Simplebuild-2026.12.8-SHA256SUMS.txt
 ```
 
-**New installation** — Extract `S3-Simplebuild-2026.12.7-FULL.zip` into an empty folder. Both archives start at the project root.
+**New installation** — Extract `S3-Simplebuild-2026.12.8-FULL.zip` into an empty folder. Both archives start at the project root.
 
-**Upgrade from 2026.12.4, 2026.12.5 or 2026.12.6** — Stop S3 and back up your installation. Extract `S3-Simplebuild-2026.12.7-UPDATE.zip` into a separate empty directory outside your existing S3 installation. Run the new installer there. Replace the example path with the directory containing your existing `s3` launcher.
+**Upgrade from 2026.12.4, 2026.12.5, 2026.12.6 or 2026.12.7** — Stop S3 and back up your installation. Extract `S3-Simplebuild-2026.12.8-UPDATE.zip` into a separate empty directory outside your existing S3 installation. Run the new installer there. Replace the example path with the directory containing your existing `s3` launcher.
 
 ```bash
 python3 -IBu support/s3-update.py --install-to "/path/to/existing/s3_speedy005"
 ```
 
-Do not unpack the update directly over your files. Doing so bypasses the opportunity to check and back up the old files before replacement. The installer uses the pinned 2026.12.6 Git snapshot plus the verified update files. It fetches the public history if the base is absent from the S3 cache. It never pushes to GitHub. Under WSL use a path such as `/mnt/c/Users/NAME/Downloads/s3_speedy005`.
+Do not unpack the update directly over your files. Doing so bypasses the opportunity to check and back up the old files before replacement. The installer uses the pinned 2026.12.6 Git snapshot plus the verified update files. For a 2026.12.7 installation it also verifies the completed 2026.12.7 snapshot and its manifest. If the required history is missing from the S3 cache, the installer fetches it from the public repository. It never pushes to GitHub. Under WSL use a path such as `/mnt/c/Users/NAME/Downloads/s3_speedy005`.
 
 ### Git updates and previously installed ZIPs
 
@@ -43,7 +43,7 @@ SpeedyNitro uses the font and zoom level of your terminal. Use a monospaced font
 
 - **80 × 24 or larger** is recommended. The main menu and short prompts have a maximum width of 88 columns on wide screens.
 - **40 × 14 or larger** supports the compact main menu. Below 60 columns, shorter labels keep the action codes visible. Use the arrow keys to reach additional rows.
-- Bold titles and selection highlights distinguish the active row. Yellow hotkeys and scroll arrows remain visible on the dark background.
+- Selected entries, active buttons and titles use bold white on dark blue. The private RGB palette uses #FFFFFF on #103366. In ANSI mode your terminal controls the exact shades.
 - Patch reports wrap at spaces when possible. Long paths and hashes continue on the next line. Wrapping affects the display only.
 
 Use a Linux terminal with Bash, including Ubuntu on WSL. Run the following in the extracted project directory. Make the launcher executable if your extractor did not preserve permissions.
